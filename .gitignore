@@ -1,0 +1,34 @@
+# Secrets and credentials
+.env
+client_secret*.json
+token*.json
+
+# Generated runtime artifacts (keep only the final Three.js MP4)
+output/*
+!output/poon-lim-stickman/
+output/poon-lim-stickman/*
+!output/poon-lim-stickman/poon-lim-133-days-threejs.mp4
+cache/
+logs/
+jobs.db
+jobs.db-journal
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

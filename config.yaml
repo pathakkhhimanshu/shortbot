@@ -1,0 +1,110 @@
+niche: "fascinating science and everyday psychology facts"
+
+llm:
+  gemini_model: "gemini-2.5-flash"
+  ollama_base_url: "http://localhost:11434"
+  ollama_model: "llama3.2"
+  max_retries: 3
+  timeout_sec: 45
+  two_pass_script: true
+  min_words: 90
+  max_words: 130
+  min_scenes: 6
+  max_scenes: 8
+  max_title_chars: 70
+  banned_words:
+    - "guaranteed return"
+    - "financial advice"
+    - "cure cancer"
+    - "medical advice"
+    - "get rich quick"
+    - "crypto pump"
+    - "miracle cure"
+
+voice:
+  voices:
+    - "en-US-AndrewNeural"
+    - "en-US-AvaNeural"
+    - "en-US-BrianNeural"
+    - "en-US-EmmaNeural"
+    - "en-GB-RyanNeural"
+  rate: "+0%"
+  pitch: "+0Hz"
+  pace_rates:
+    slow: "-12%"
+    normal: "+0%"
+    fast: "+12%"
+  lead_in_ms: 180
+  lead_out_ms: 520
+  default_pause_ms: 280
+  target_lufs: -16.0
+  whisper_model: "tiny"
+  fallback_local_tts: true
+
+footage:
+  cache_dir: "./cache"
+  orientation: "portrait"
+  pexels_per_page: 15
+  pixabay_per_page: 15
+  timeout_sec: 30
+  gradient_palettes:
+    - ["#0F2027", "#203A43", "#2C5364"]
+    - ["#1A1A2E", "#16213E", "#0F3460"]
+    - ["#232526", "#414345", "#1F4068"]
+    - ["#141E30", "#243B55", "#3A6073"]
+
+captions:
+  words_per_chunk: 3
+  font_name: "Arial"
+  font_size: 74
+  primary_color: "#FFFFFF"
+  emphasis_color: "#FF5A36"
+  highlight_colors:
+    - "#FFE600"
+    - "#00F5D4"
+    - "#FF6B6B"
+    - "#7CFF6B"
+  outline_color: "#000000"
+  outline_width: 6
+  safe_margin_top_pct: 0.10
+  safe_margin_bottom_pct: 0.20
+
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  crf: 20
+  preset: "medium"
+  crossfade_sec: 0.2
+  zoom_amount: 0.08
+  target_lufs: -14.0
+  music_dir: "./assets/music"
+  music_tracks: []
+  music_volume: 0.14
+  duck_threshold: 0.03
+  duck_ratio: 6.0
+
+youtube:
+  client_secret_file: "client_secret.json"
+  token_file: "token.json"
+  privacy_status: "private"
+  category_id: "27"
+  publish_at: null
+  default_tags:
+    - "Shorts"
+    - "YouTubeShorts"
+    - "Facts"
+
+instagram:
+  enabled: true
+  postiz_enabled: false
+  postiz_base_url: "https://api.postiz.com/public/v1"
+  postiz_type: "draft"
+  postiz_integration_type: "instagram"
+  postiz_made_with_ai: false
+
+paths:
+  output_dir: "./output"
+  logs_dir: "./logs"
+  db_path: "./jobs.db"
+  topics_file: "./topics.txt"

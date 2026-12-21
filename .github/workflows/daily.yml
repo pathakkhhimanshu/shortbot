@@ -1,0 +1,62 @@
+name: Daily ShortsBot
+
+on:
+  schedule:
+    - cron: "0 13 * * *" # Daily at 13:00 UTC
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of topics to render"
+        required: false
+        default: "1"
+      dry_run:
+        description: "Dry run (skip upload)"
+        required: false
+        default: "true"
+
+jobs:
+  build-short:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install ffmpeg and espeak-ng
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run ShortsBot batch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_INSTAGRAM_INTEGRATION_ID: ${{ secrets.POSTIZ_INSTAGRAM_INTEGRATION_ID }}
+        run: |
+          COUNT="${{ github.event.inputs.count || '1' }}"
+          DRY_RUN="${{ github.event.inputs.dry_run || 'true' }}"
+          if [ "$DRY_RUN" = "true" ]; then
+            python main.py --topics topics.txt --count "$COUNT" --dry-run
+          else
+            python main.py --topics topics.txt --count "$COUNT"
+          fi
+
+      - name: Upload rendered videos and metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shortsbot-output-${{ github.run_number }}
+          path: |
+            output/
+            logs/
+          retention-days: 7
