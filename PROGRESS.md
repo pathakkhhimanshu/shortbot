@@ -10,16 +10,17 @@
   - Original `2048x2048` 2D stickman watchman (`character2d.js`): big round white head, small teal tunic, amber scarf, kettle helmet, thin black stick limbs, real alpha-cutout shadow, 3 expressions (`curious`, `smug`, `shocked`), 3 gestures (`idle`, `pointing`, `jumping_back`).
   - Articulated `siegeCatapult` launch (`catapult 4` mesh pivot, recoil, boulder arc, soft `THREE.Sprite` smoke billboards).
   - Pure JSON-driven `scene.js` proven by rendering 2 different 10 s `1080x1920`, `30 fps` H.264 MP4s (`test_scene_v1.mp4`, `test_scene_v2.mp4`) with byte-identical `scene.js`, `character2d.js`, and `index.html`.
-- **Local git branch `update-looks` created:** commit `f868bc8` (`main` untouched at `origin/main` `f6f0d07`). Push is currently blocked (403 on scoped token, then `gh auth setup-git` broke non-interactive helper).
+- **GitHub repo updated (`update-looks`):** Attached `pathakkhhimanshu/shortbot` to project resources and pushed `update-looks` to `origin/update-looks` (`f868bc8` + `fd4f3c8`; `main` untouched at `origin/main` `f6f0d07`).
 - **Visual references saved (`references/`):** Opened all 10 attached images, detected 1 exact SHA-256 duplicate (`1797928180378_image_2.png` == `1797928180378_image.png`), and copied all 9 unique images with clear names (`sheet_*.png` for external targets, `proto_*.png` for our prototype shots).
 - **Style guide & memory created:** `style/STYLE.md`, `AGENTS.md`, `PROGRESS.md`.
-- **Step 4 plan delivered** (waiting for user approval; no code edited in this step).
+- **Revised minimal plan accepted** (order: `a` voice/timings/audio/`--preview` -> `b` storyboard from script + asset validation -> `c` one full castle video -> `d` more characters/expressions -> `e` models for next script).
 
-## Next (awaiting user approval)
-1. Approve or adjust the proposed folder structure and keep/reuse/remove table.
-2. Decide whether to keep `shortsbot/` legacy stock-footage pipeline archived/untouched or retire parts after the new tool works.
-3. Build Step 1 of the approved plan: voice-to-word-timing pipeline (accept user's script + user's ElevenLabs MP3/WAV -> `timings.json` using local `faster-whisper` forced alignment / word timestamps, never rewriting script or generating voice).
-4. Follow sequential build steps listed in the plan, verifying each step visually/via `ffprobe` before advancing.
+## Next
+1. **Step a:** Run & verify reused `shortsbot/voice.py` functions, build `pipeline/align.py` (user script + voice audio -> `timings.json`), and add `--audio` + `--preview` (`540x960`, `15 fps`) to `test_scene/render.py`.
+2. **Step b:** Create castle asset manifest, write `storyboard.json` from script + timings (no paid API), and add `pipeline/validate_storyboard.py`.
+3. **Step c:** Render one full castle video (preview + screenshots first, then final `1080x1920`, `30 fps` MP4 with audio).
+4. **Step d:** Expand `test_scene/character2d.js` with more outfits, faces, expressions, and gestures.
+5. **Step e:** Add free CC0 models needed for the user's next script once provided.
 
 ## Key Decisions
 - **Input contract:** User supplies their own script + their own ElevenLabs voiceover; this tool never modifies the script or synthesizes TTS.
