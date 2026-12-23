@@ -1,0 +1,32 @@
+{
+  "kit": "kenney_castle_kit",
+  "version": "1.0",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "basePath": "test_scene/assets/kenney_castle_kit",
+  "models": {
+    "door": { "category": "architecture", "mtl": "door.mtl", "recommendedScale": 0.35 },
+    "flagBannerLong": { "category": "prop", "mtl": "flagBannerLong.mtl", "recommendedScale": 0.126 },
+    "flagBlue": { "category": "prop", "mtl": "flagBlue.mtl", "recommendedScale": 0.147 },
+    "flagWhite": { "category": "prop", "mtl": "flagWhite.mtl", "recommendedScale": 0.161 },
+    "shieldBlue": { "category": "prop", "mtl": "shieldBlue.mtl", "recommendedScale": 0.322 },
+    "shieldRed": { "category": "prop", "mtl": "shieldRed.mtl", "recommendedScale": 0.322 },
+    "siegeBallista": { "category": "siege", "mtl": "siegeBallista.mtl", "recommendedScale": 0.161 },
+    "siegeCatapult": { "category": "siege", "mtl": "siegeCatapult.mtl", "recommendedScale": 0.168, "articulated": ["catapult"] },
+    "siegeTower": { "category": "siege", "mtl": "siegeTower.mtl", "recommendedScale": 0.252 },
+    "stairsStone": { "category": "architecture", "mtl": "stairsStone.mtl", "recommendedScale": 0.4025 },
+    "sword": { "category": "prop", "mtl": "sword.mtl", "recommendedScale": 0.336 },
+    "towerSquareBase": { "category": "architecture", "mtl": "towerSquareBase.mtl", "recommendedScale": 0.35 },
+    "towerSquareMidWindows": { "category": "architecture", "mtl": "towerSquareMidWindows.mtl", "recommendedScale": 0.35 },
+    "towerSquareTopRoofHigh": { "category": "architecture", "mtl": "towerSquareTopRoofHigh.mtl", "recommendedScale": 0.35 },
+    "wall": { "category": "architecture", "mtl": "wall.mtl", "recommendedScale": 0.35 },
+    "wallCorner": { "category": "architecture", "mtl": "wallCorner.mtl", "recommendedScale": 0.35 },
+    "wallDoor": { "category": "architecture", "mtl": "wallDoor.mtl", "recommendedScale": 0.35 }
+  },
+  "character": {
+    "expressions": ["curious", "smug", "shocked"],
+    "gestures": ["idle", "pointing", "jumping_back"]
+  },
+  "actions": ["catapult_launch"],
+  "articulatedTypes": ["catapult"]
+}

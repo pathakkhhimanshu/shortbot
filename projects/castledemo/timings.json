@@ -1,0 +1,524 @@
+{
+  "script_path": "projects/castledemo/script.txt",
+  "audio_path": "projects/castledemo/voice.mp3",
+  "duration": 19.331,
+  "whisper_model": "base",
+  "script_word_count": 48,
+  "whisper_word_count": 48,
+  "exact_matches": 48,
+  "words": [
+    {
+      "index": 0,
+      "word": "One",
+      "start": 0.0,
+      "end": 0.34
+    },
+    {
+      "index": 1,
+      "word": "guard",
+      "start": 0.34,
+      "end": 0.52
+    },
+    {
+      "index": 2,
+      "word": "stood",
+      "start": 0.52,
+      "end": 0.88
+    },
+    {
+      "index": 3,
+      "word": "alone",
+      "start": 0.88,
+      "end": 1.28
+    },
+    {
+      "index": 4,
+      "word": "on",
+      "start": 1.28,
+      "end": 1.6
+    },
+    {
+      "index": 5,
+      "word": "the",
+      "start": 1.6,
+      "end": 1.74
+    },
+    {
+      "index": 6,
+      "word": "castle",
+      "start": 1.74,
+      "end": 1.96
+    },
+    {
+      "index": 7,
+      "word": "wall.",
+      "start": 1.96,
+      "end": 2.28
+    },
+    {
+      "index": 8,
+      "word": "Everyone",
+      "start": 3.02,
+      "end": 3.36
+    },
+    {
+      "index": 9,
+      "word": "said",
+      "start": 3.36,
+      "end": 3.66
+    },
+    {
+      "index": 10,
+      "word": "the",
+      "start": 3.66,
+      "end": 3.84
+    },
+    {
+      "index": 11,
+      "word": "catapult",
+      "start": 3.84,
+      "end": 4.28
+    },
+    {
+      "index": 12,
+      "word": "was",
+      "start": 4.28,
+      "end": 4.5
+    },
+    {
+      "index": 13,
+      "word": "broken.",
+      "start": 4.5,
+      "end": 4.86
+    },
+    {
+      "index": 14,
+      "word": "He",
+      "start": 5.46,
+      "end": 5.8
+    },
+    {
+      "index": 15,
+      "word": "smiled...",
+      "start": 5.8,
+      "end": 6.2
+    },
+    {
+      "index": 16,
+      "word": "and",
+      "start": 6.2,
+      "end": 7.04
+    },
+    {
+      "index": 17,
+      "word": "pulled",
+      "start": 7.04,
+      "end": 7.36
+    },
+    {
+      "index": 18,
+      "word": "the",
+      "start": 7.36,
+      "end": 7.6
+    },
+    {
+      "index": 19,
+      "word": "rope.",
+      "start": 7.6,
+      "end": 7.74
+    },
+    {
+      "index": 20,
+      "word": "Nothing",
+      "start": 8.6,
+      "end": 8.98
+    },
+    {
+      "index": 21,
+      "word": "happened.",
+      "start": 8.98,
+      "end": 9.34
+    },
+    {
+      "index": 22,
+      "word": "So",
+      "start": 9.82,
+      "end": 10.1
+    },
+    {
+      "index": 23,
+      "word": "he",
+      "start": 10.1,
+      "end": 10.22
+    },
+    {
+      "index": 24,
+      "word": "pulled",
+      "start": 10.22,
+      "end": 10.46
+    },
+    {
+      "index": 25,
+      "word": "harder.",
+      "start": 10.46,
+      "end": 10.88
+    },
+    {
+      "index": 26,
+      "word": "The",
+      "start": 11.46,
+      "end": 11.7
+    },
+    {
+      "index": 27,
+      "word": "arm",
+      "start": 11.7,
+      "end": 11.9
+    },
+    {
+      "index": 28,
+      "word": "snapped",
+      "start": 11.9,
+      "end": 12.42
+    },
+    {
+      "index": 29,
+      "word": "forward,",
+      "start": 12.42,
+      "end": 12.82
+    },
+    {
+      "index": 30,
+      "word": "the",
+      "start": 13.14,
+      "end": 13.26
+    },
+    {
+      "index": 31,
+      "word": "rock",
+      "start": 13.26,
+      "end": 13.5
+    },
+    {
+      "index": 32,
+      "word": "flew,",
+      "start": 13.5,
+      "end": 13.86
+    },
+    {
+      "index": 33,
+      "word": "and",
+      "start": 13.86,
+      "end": 14.44
+    },
+    {
+      "index": 34,
+      "word": "it",
+      "start": 14.44,
+      "end": 14.58
+    },
+    {
+      "index": 35,
+      "word": "landed",
+      "start": 14.58,
+      "end": 14.88
+    },
+    {
+      "index": 36,
+      "word": "right",
+      "start": 14.88,
+      "end": 15.3
+    },
+    {
+      "index": 37,
+      "word": "on",
+      "start": 15.3,
+      "end": 15.58
+    },
+    {
+      "index": 38,
+      "word": "the",
+      "start": 15.58,
+      "end": 15.72
+    },
+    {
+      "index": 39,
+      "word": "king's",
+      "start": 15.72,
+      "end": 16.12
+    },
+    {
+      "index": 40,
+      "word": "lunch.",
+      "start": 16.12,
+      "end": 16.32
+    },
+    {
+      "index": 41,
+      "word": "The",
+      "start": 17.18,
+      "end": 17.3
+    },
+    {
+      "index": 42,
+      "word": "guard",
+      "start": 17.3,
+      "end": 17.6
+    },
+    {
+      "index": 43,
+      "word": "now",
+      "start": 17.6,
+      "end": 18.22
+    },
+    {
+      "index": 44,
+      "word": "works",
+      "start": 18.22,
+      "end": 18.5
+    },
+    {
+      "index": 45,
+      "word": "in",
+      "start": 18.5,
+      "end": 18.68
+    },
+    {
+      "index": 46,
+      "word": "the",
+      "start": 18.68,
+      "end": 18.8
+    },
+    {
+      "index": 47,
+      "word": "kitchen.",
+      "start": 18.8,
+      "end": 19.04
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 0.52,
+      "text": "One guard",
+      "word_indices": [
+        0,
+        1
+      ]
+    },
+    {
+      "start": 0.52,
+      "end": 1.28,
+      "text": "stood alone",
+      "word_indices": [
+        2,
+        3
+      ]
+    },
+    {
+      "start": 1.28,
+      "end": 1.74,
+      "text": "on the",
+      "word_indices": [
+        4,
+        5
+      ]
+    },
+    {
+      "start": 1.74,
+      "end": 2.28,
+      "text": "castle wall.",
+      "word_indices": [
+        6,
+        7
+      ]
+    },
+    {
+      "start": 3.02,
+      "end": 3.66,
+      "text": "Everyone said",
+      "word_indices": [
+        8,
+        9
+      ]
+    },
+    {
+      "start": 3.66,
+      "end": 4.28,
+      "text": "the catapult",
+      "word_indices": [
+        10,
+        11
+      ]
+    },
+    {
+      "start": 4.28,
+      "end": 4.86,
+      "text": "was broken.",
+      "word_indices": [
+        12,
+        13
+      ]
+    },
+    {
+      "start": 5.46,
+      "end": 6.2,
+      "text": "He smiled...",
+      "word_indices": [
+        14,
+        15
+      ]
+    },
+    {
+      "start": 6.2,
+      "end": 7.36,
+      "text": "and pulled",
+      "word_indices": [
+        16,
+        17
+      ]
+    },
+    {
+      "start": 7.36,
+      "end": 7.74,
+      "text": "the rope.",
+      "word_indices": [
+        18,
+        19
+      ]
+    },
+    {
+      "start": 8.6,
+      "end": 9.34,
+      "text": "Nothing happened.",
+      "word_indices": [
+        20,
+        21
+      ]
+    },
+    {
+      "start": 9.82,
+      "end": 10.22,
+      "text": "So he",
+      "word_indices": [
+        22,
+        23
+      ]
+    },
+    {
+      "start": 10.22,
+      "end": 10.88,
+      "text": "pulled harder.",
+      "word_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "start": 11.46,
+      "end": 11.9,
+      "text": "The arm",
+      "word_indices": [
+        26,
+        27
+      ]
+    },
+    {
+      "start": 11.9,
+      "end": 12.82,
+      "text": "snapped forward,",
+      "word_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "start": 13.14,
+      "end": 13.5,
+      "text": "the rock",
+      "word_indices": [
+        30,
+        31
+      ]
+    },
+    {
+      "start": 13.5,
+      "end": 14.44,
+      "text": "flew, and",
+      "word_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "start": 14.44,
+      "end": 14.88,
+      "text": "it landed",
+      "word_indices": [
+        34,
+        35
+      ]
+    },
+    {
+      "start": 14.88,
+      "end": 15.58,
+      "text": "right on",
+      "word_indices": [
+        36,
+        37
+      ]
+    },
+    {
+      "start": 15.58,
+      "end": 16.12,
+      "text": "the king's",
+      "word_indices": [
+        38,
+        39
+      ]
+    },
+    {
+      "start": 16.12,
+      "end": 16.32,
+      "text": "lunch.",
+      "word_indices": [
+        40
+      ]
+    },
+    {
+      "start": 17.18,
+      "end": 17.6,
+      "text": "The guard",
+      "word_indices": [
+        41,
+        42
+      ]
+    },
+    {
+      "start": 17.6,
+      "end": 18.5,
+      "text": "now works",
+      "word_indices": [
+        43,
+        44
+      ]
+    },
+    {
+      "start": 18.5,
+      "end": 18.8,
+      "text": "in the",
+      "word_indices": [
+        45,
+        46
+      ]
+    },
+    {
+      "start": 18.8,
+      "end": 19.04,
+      "text": "kitchen.",
+      "word_indices": [
+        47
+      ]
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 
 Usage:
     python3 test_scene/render.py --mode shots --storyboard storyboard.json
-    python3 test_scene/render.py --mode video --storyboard storyboard.json --out test_scene_v1.mp4 --workers 3
-    python3 test_scene/render.py --mode video --storyboard storyboard_v2.json --out test_scene_v2.mp4 --workers 3
+    python3 test_scene/render.py --mode video --storyboard storyboard.json --out test_scene_v1.mp4 --workers 2
+    python3 test_scene/render.py --mode video --storyboard storyboard.json --audio voice.mp3 --preview --out preview.mp4
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ from playwright.sync_api import sync_playwright
 
 ROOT_DIR = Path(__file__).resolve().parent.parent  # /home/antigravity/shortbot
 SCENE_DIR = Path(__file__).resolve().parent
-OUT_DIR = SCENE_DIR / "out"
+DEFAULT_OUT_DIR = SCENE_DIR / "out"
 
-WIDTH = 1080
-HEIGHT = 1920
+BASE_WIDTH = 1080
+BASE_HEIGHT = 1920
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -62,7 +62,7 @@ def find_chrome() -> str | None:
     return None
 
 
-def launch_and_open(p, url: str, chrome_path: str | None, errors: list[str]):
+def launch_and_open(p, url: str, chrome_path: str | None, errors: list[str], scale_factor: float = 1.0):
     launch_kwargs = {
         "headless": True,
         "args": [
@@ -78,7 +78,10 @@ def launch_and_open(p, url: str, chrome_path: str | None, errors: list[str]):
     if chrome_path:
         launch_kwargs["executable_path"] = chrome_path
     browser = p.chromium.launch(**launch_kwargs)
-    page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
+    page = browser.new_page(
+        viewport={"width": BASE_WIDTH, "height": BASE_HEIGHT},
+        device_scale_factor=scale_factor,
+    )
     page.on("pageerror", lambda err: errors.append(f"PAGEERROR: {err}"))
     page.on(
         "console",
@@ -92,11 +95,20 @@ def launch_and_open(p, url: str, chrome_path: str | None, errors: list[str]):
     return browser, page
 
 
-def render_slice(worker_id: int, frame_indices: list[int], url: str, chrome_path: str | None, frames_dir: Path, fps: int, resume: bool) -> list[str]:
+def render_slice(
+    worker_id: int,
+    frame_indices: list[int],
+    url: str,
+    chrome_path: str | None,
+    frames_dir: Path,
+    fps: int,
+    resume: bool,
+    scale_factor: float,
+) -> list[str]:
     errors: list[str] = []
     t0 = time.time()
     with sync_playwright() as p:
-        browser, page = launch_and_open(p, url, chrome_path, errors)
+        browser, page = launch_and_open(p, url, chrome_path, errors, scale_factor=scale_factor)
         done = 0
         for i in frame_indices:
             fp = frames_dir / f"frame_{i:04d}.png"
@@ -113,27 +125,44 @@ def render_slice(worker_id: int, frame_indices: list[int], url: str, chrome_path
     return errors
 
 
+def _build_storyboard_url(port: int, storyboard_arg: str) -> str:
+    """Resolve storyboard either relative to test_scene/ or as an arbitrary path inside the repo."""
+    p = Path(storyboard_arg)
+    if p.is_absolute():
+        rel = p.resolve().relative_to(ROOT_DIR.resolve()).as_posix()
+        return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('/' + rel)}"
+    if (ROOT_DIR / p).exists():
+        return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('/' + p.as_posix().lstrip('./'))}"
+    return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('./' + storyboard_arg.lstrip('./'))}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["shots", "video"], default="shots")
     parser.add_argument("--storyboard", default="storyboard.json")
+    parser.add_argument("--audio", type=Path, default=None, help="Optional audio file (MP3/WAV/M4A) to mux into MP4")
+    parser.add_argument("--preview", action="store_true", help="Fast half-resolution (540x960) 15 fps preview render")
     parser.add_argument("--out", default="test_scene_v1.mp4")
-    parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--keep-frames", action="store_true")
     args = parser.parse_args()
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.audio is not None and not args.audio.exists():
+        raise FileNotFoundError(f"Audio file not found: {args.audio}")
+
+    scale_factor = 0.5 if args.preview else 1.0
     httpd, port = start_local_server(ROOT_DIR)
-    sb_param = quote(f"./{args.storyboard}")
-    url = f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={sb_param}"
+    url = _build_storyboard_url(port, args.storyboard)
     chrome_path = find_chrome()
 
     try:
-        # Probe storyboard metadata, metrics, fonts (and save keyframes in shots mode)
         errors: list[str] = []
         with sync_playwright() as p:
-            browser, page = launch_and_open(p, url, chrome_path, errors)
+            browser, page = launch_and_open(p, url, chrome_path, errors, scale_factor=scale_factor)
             board_info = page.evaluate("window.__BOARD__")
             metrics = page.evaluate("window.__SHOT_METRICS__")
             fonts = page.evaluate("Array.from(document.fonts).map(f => `${f.family}:${f.weight}:${f.status}`)")
@@ -144,8 +173,8 @@ def main() -> None:
                 for filename, ts in board_info["keyframes"]:
                     page.evaluate(f"window.renderFrame({float(ts):.4f})")
                     page.wait_for_timeout(60)
-                    out_path = OUT_DIR / filename
-                    page.screenshot(path=str(out_path))
+                    out_path = out_dir / filename
+                    page.screenshot(path=str(out_path), timeout=90_000)
                     print(f"Saved {out_path} (t={float(ts):.2f}s)", flush=True)
             browser.close()
 
@@ -153,24 +182,29 @@ def main() -> None:
             print("Probe console errors:", errors, flush=True)
 
         if args.mode == "video":
-            fps = int(board_info["fps"])
+            fps = 15 if args.preview else int(board_info["fps"])
             duration = float(board_info["duration"])
             total_frames = int(round(fps * duration))
             stem = Path(args.out).stem
-            frames_dir = OUT_DIR / f"_frames_{stem}"
+            frames_dir = out_dir / f"_frames_{stem}"
             if not args.resume and frames_dir.exists():
                 shutil.rmtree(frames_dir)
             frames_dir.mkdir(parents=True, exist_ok=True)
 
             workers = max(1, min(args.workers, total_frames))
             slices = [list(range(w, total_frames, workers)) for w in range(workers)]
-            print(f"Rendering {total_frames} frames ({duration:.1f}s @ {fps}fps) with {workers} workers -> {args.out}", flush=True)
+            res_label = "540x960 (preview)" if args.preview else "1080x1920"
+            print(
+                f"Rendering {total_frames} frames ({duration:.1f}s @ {fps}fps, {res_label}) "
+                f"with {workers} workers -> {args.out}",
+                flush=True,
+            )
 
             t0 = time.time()
             all_errs: list[str] = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [
-                    ex.submit(render_slice, w, slices[w], url, chrome_path, frames_dir, fps, args.resume)
+                    ex.submit(render_slice, w, slices[w], url, chrome_path, frames_dir, fps, args.resume, scale_factor)
                     for w in range(workers)
                 ]
                 for f in futs:
@@ -180,18 +214,31 @@ def main() -> None:
             if all_errs:
                 print("Worker console errors:", all_errs[:5], flush=True)
 
-            mp4_path = OUT_DIR / args.out
+            mp4_path = out_dir / args.out
             cmd = [
                 "ffmpeg", "-y",
                 "-framerate", str(fps),
                 "-i", str(frames_dir / "frame_%04d.png"),
-                "-c:v", "libx264",
-                "-preset", "medium",
-                "-crf", "18",
-                "-pix_fmt", "yuv420p",
-                "-movflags", "+faststart",
-                str(mp4_path),
             ]
+            if args.audio is not None:
+                cmd.extend(["-i", str(args.audio.resolve())])
+            cmd.extend([
+                "-c:v", "libx264",
+                "-preset", "fast" if args.preview else "medium",
+                "-crf", "23" if args.preview else "18",
+                "-pix_fmt", "yuv420p",
+            ])
+            if args.audio is not None:
+                cmd.extend([
+                    "-c:a", "aac",
+                    "-b:a", "192k",
+                    "-ar", "44100",
+                    "-map", "0:v:0",
+                    "-map", "1:a:0",
+                    "-shortest",
+                ])
+            cmd.extend(["-movflags", "+faststart", str(mp4_path)])
+
             res = subprocess.run(cmd, capture_output=True, text=True)
             if res.returncode != 0:
                 raise RuntimeError(f"FFmpeg encode failed:\n{res.stderr}")

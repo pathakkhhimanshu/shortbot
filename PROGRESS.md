@@ -15,12 +15,24 @@
 - **Style guide & memory created:** `style/STYLE.md`, `AGENTS.md`, `PROGRESS.md`.
 - **Revised minimal plan accepted** (order: `a` voice/timings/audio/`--preview` -> `b` storyboard from script + asset validation -> `c` one full castle video -> `d` more characters/expressions -> `e` models for next script).
 
+- **Step a complete on real `castledemo` files:**
+  - Verified live `shortsbot/voice.py` helpers (without modifying `shortsbot/`): `get_audio_duration()` (`3.936 s`), `_bare_token('Catapult!')` (`'catapult'`), and `_extract_whisper_word_timings('tiny')` (`13/13` words).
+  - Caught & fixed `faster-whisper 1.2.1` + `av 19.0.2` crash (`metadata_errors` removed in `av>=14`) by installing `av 13.1.0`. *(Note: pip reports `aiortc 1.16.0` prefers `av>=14,<20`.)*
+  - Built `pipeline/align.py` (exact verbatim script preservation via `difflib` alignment against Whisper timestamps -> 1–2 word sentence/pause-aware caption chunks in `timings.json`, reading scripts with `utf-8-sig` to strip Google Docs BOM automatically).
+  - Added `--audio` (AAC 44.1 kHz mux, `-shortest`), `--preview` (`540x960 @ 15 fps` via `device_scale_factor=0.5`), and `--out-dir` to `test_scene/render.py`.
+  - Downloaded both shared `castledemo` files into `projects/castledemo/`: `script.txt` (48 words, verbatim) and `voice.mp3` (`mp3`, `44100 Hz`, mono, `19.331 s`, `326 KB`).
+  - Aligned `castledemo` with Whisper `base` -> `projects/castledemo/timings.json` (`48/48` exact matches, `25` 1–2 word caption chunks across `19.331 s`).
+  - Rendered & verified `projects/castledemo/step_a_preview.mp4` using existing `test_scene/storyboard.json` + first `10.0 s` of `voice.mp3` (`--preview`): H.264 `540x960 @ 15 fps` (`150` frames, `10.000 s`) + AAC `44100 Hz` mono (`9.984 s`), `986 KB`, rendered in `254.1 s` (`0` console errors, `LocalCaptionSans:700:loaded`). Frame check confirmed clean framing & captions.
+- **Step b complete (`castledemo` storyboard + asset validation):**
+  - Created `test_scene/assets/asset_manifest.json` cataloging all `17` CC0 Kenney Castle Kit 1.0 `.obj/.mtl` models, supported character expressions (`curious`, `smug`, `shocked`), gestures (`idle`, `pointing`, `jumping_back`), and action types (`catapult_launch`).
+  - Created `pipeline/validate_storyboard.py` validating models/materials on disk, articulated flags, expressions/gestures, actions, contiguous timeline, shot duration targets (`2.5–4.0 s`), caption overlap/word-count, and exact verbatim match against `timings.json`. Verified negative test catches unknown model + unknown expression (`2/2` errors).
+  - Wrote `projects/castledemo/storyboard.json` directly from `timings.json` (no paid API): `7` contiguous shots across `19.331 s` (`2.55–3.00 s` each), `19` props, `1` timed `catapult_launch` action (`windupStart: 10.25`, `launchTime: 11.88`), all `48` exact words preserved across `25` caption chunks. Passed validator with `0` errors / `0` warnings.
+  - Visually verified all `7` preview keyframes in `projects/castledemo/shots/` and refined Shot 2 (`catapult_broken`, isolated catapult cleanly) and Shot 5 (`prop`, guard helmet + catapult + boulder + smoke all inside frame: `minX: 17..18.7`, `maxX: 85.7..89.8`, `minY: 35.6..41.5`, `maxY: 68.9..70`). Note: king's lunch table/kitchen interior models do not exist yet in the castle kit, so Shot 6 uses shocked jump-back reaction and Shot 7 pulls back by the doorway.
+
 ## Next
-1. **Step a:** Run & verify reused `shortsbot/voice.py` functions, build `pipeline/align.py` (user script + voice audio -> `timings.json`), and add `--audio` + `--preview` (`540x960`, `15 fps`) to `test_scene/render.py`.
-2. **Step b:** Create castle asset manifest, write `storyboard.json` from script + timings (no paid API), and add `pipeline/validate_storyboard.py`.
-3. **Step c:** Render one full castle video (preview + screenshots first, then final `1080x1920`, `30 fps` MP4 with audio).
-4. **Step d:** Expand `test_scene/character2d.js` with more outfits, faces, expressions, and gestures.
-5. **Step e:** Add free CC0 models needed for the user's next script once provided.
+1. **Step c — One full `castledemo` castle video:** Render full `19.331 s` `--preview` MP4 (`540x960 @ 15 fps` + `voice.mp3`) first for pacing/sync review, then render final `1080x1920 @ 30 fps` MP4 with audio and verify via `ffprobe`.
+2. **Step d:** Expand `test_scene/character2d.js` with more outfits, faces, expressions, and gestures.
+3. **Step e:** Add free CC0 models needed for the user's next script once provided.
 
 ## Key Decisions
 - **Input contract:** User supplies their own script + their own ElevenLabs voiceover; this tool never modifies the script or synthesizes TTS.
@@ -29,4 +41,5 @@
 - **Captions:** 1-2 words, clean white sentence-case bold sans-serif, thin dark outline + soft shadow, lower-middle (~65-70% from top), never covering character faces.
 - **Reference separation:** External target sheets are named `sheet_*.png`; our own prototype captures are named `proto_*.png` so quality gaps stay honest.
 - **Safety:** Do not delete, move, or overwrite any existing repo files without explicit user approval.
-- **Render speed note:** On CPU SwiftShader (4 cores), 300 frames (`10 s @ 30 fps`) took ~462 s (~1.5 s/frame effective with 2 workers). A 60 s video (`1,800` frames) will take ~45 minutes on this CPU unless optimized (JPEG/raw pipe, smaller shadow map or bake, lower-res draft mode, or GPU rendering locally).
+- **Python `av` pin:** Pinned `av>=12,<14` (`13.1.0`) so `shortsbot/voice.py`'s `_extract_whisper_word_timings()` works with `faster-whisper 1.2.1`.
+- **Render speed note:** On CPU SwiftShader (4 cores), 300 frames (`10 s @ 30 fps`) took ~462 s (~1.5 s/frame effective with 2 workers). `--preview` (`150` frames @ `540x960`, `15 fps`) took ~255 s (~1.7 s/frame including capture startup).
