@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Shortbot 10s Medieval Test Scene</title>
+  <style>
+    @font-face {
+      font-family: 'LocalCaptionSans';
+      src: url('./assets/fonts/LiberationSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #viewport {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+
+    /* Subtle cinematic vignette */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0) 58%, rgba(12, 16, 28, 0.28) 100%);
+    }
+
+    /* Reference-matched compact white sentence-case captions (~70% from top, +15% bigger) */
+    #caption-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 70%;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      padding: 0 72px;
+    }
+
+    #caption {
+      font-family: 'LocalCaptionSans', sans-serif;
+      font-weight: 700;
+      font-size: 65px;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-align: center;
+      -webkit-text-stroke: 3.8px #111318;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.72),
+        0 0 2px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+
+  <!-- 100% local import map — zero CDN links -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport">
+    <div id="vignette"></div>
+    <div id="caption-layer"><div id="caption"></div></div>
+  </div>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

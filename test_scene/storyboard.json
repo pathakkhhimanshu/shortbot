@@ -1,0 +1,222 @@
+{
+  "meta": {
+    "title": "Medieval Test Scene v1 (Story-Driven)",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 10.0,
+    "background": "#6db2f0",
+    "fogColor": "#cbe1f7",
+    "fogDensity": 0.004
+  },
+  "captionStyle": {
+    "topPct": 70,
+    "fontSizePx": 65,
+    "color": "#ffffff",
+    "strokePx": 3.8,
+    "strokeColor": "#111318"
+  },
+  "sky": {
+    "gradient": [
+      [0.0, "#2466ba"],
+      [0.32, "#4f99e6"],
+      [0.54, "#9fd0f8"],
+      [0.68, "#f1efe3"],
+      [1.0, "#d2d4be"]
+    ]
+  },
+  "clouds": {
+    "seed": 42,
+    "color": "#fffdf7",
+    "emissive": "#e4f0ff",
+    "emissiveIntensity": 0.45,
+    "baseSpeed": 0.24,
+    "presets": [
+      [-16, 17.5, -34, 1.3],
+      [-4, 21.0, -39, 1.55],
+      [13, 18.5, -35, 1.35],
+      [24, 15.5, -29, 1.15],
+      [-25, 15.0, -26, 1.1],
+      [6, 25.0, -48, 1.75],
+      [-12, 23.5, -46, 1.45]
+    ]
+  },
+  "lighting": {
+    "exposure": 1.08,
+    "hemiSky": "#8cc0ff",
+    "hemiGround": "#48542a",
+    "hemiIntensity": 0.40,
+    "sunColor": "#ffd093",
+    "sunIntensity": 3.15,
+    "sunPos": [13.5, 10.2, 10.5],
+    "rimColor": "#7cb2ff",
+    "rimIntensity": 0.42,
+    "rimPos": [-10, 7, -12]
+  },
+  "environment": {
+    "seed": 1337,
+    "baseColor": "#73ab40",
+    "patchLight": "rgba(146,200,74,0.30)",
+    "patchDark": "rgba(72,122,34,0.24)",
+    "grassColor": "#96d44e",
+    "grassEmissive": "#34601b",
+    "grassCount": 900,
+    "grassPalette": ["#74b83c", "#84c848", "#64a632", "#95d452"],
+    "clearZones": [[0.0, -1.8, 1.65], [-1.35, 0.9, 0.85], [1.45, -0.55, 1.55], [-3.45, -1.65, 1.35]],
+    "hillColor": "#69a63f",
+    "hills": [
+      [-22, -4.5, -28, 22, 9, 14],
+      [18, -5.0, -30, 24, 10, 15],
+      [0, -6.5, -42, 34, 12, 16]
+    ],
+    "plates": [
+      { "x": 0.0, "y": 1.15, "z": -5.82, "w": 1.75, "h": 2.35, "color": "#2b241d" }
+    ]
+  },
+  "smoke": {
+    "seed": 77,
+    "spriteCount": 22,
+    "colorStart": "#ecdcc0",
+    "colorEnd": "#cfd6de",
+    "duration": 1.55,
+    "spread": 3.1,
+    "rise": 2.1,
+    "maxOpacity": 0.62
+  },
+  "blinks": [[1.85, 1.98], [4.65, 4.78]],
+  "props": [
+    { "id": "wall_door", "model": "wallDoor", "scale": 0.35, "x": 0.0, "z": -5.2, "ry": 1.5708 },
+    { "id": "wall_l1", "model": "wall", "scale": 0.35, "x": -3.35, "z": -6.095, "ry": 0 },
+    { "id": "wall_l2", "model": "wall", "scale": 0.35, "x": -6.80, "z": -6.095, "ry": 0 },
+    { "id": "wall_r1", "model": "wall", "scale": 0.35, "x": 3.35, "z": -6.095, "ry": 0 },
+    { "id": "wall_r2", "model": "wall", "scale": 0.35, "x": 6.80, "z": -6.095, "ry": 0 },
+    { "id": "wall_corner", "model": "wallCorner", "scale": 0.35, "x": -6.80, "z": -2.645, "ry": 0 },
+    { "id": "door", "model": "door", "scale": 0.35, "x": 0.0, "z": -5.52, "ry": 1.5708, "tint": { "wood": "#7a5030" } },
+    { "id": "tower_base", "model": "towerSquareBase", "scale": 0.35, "x": 2.0, "y": 0.0, "z": -7.6 },
+    { "id": "tower_mid", "model": "towerSquareMidWindows", "scale": 0.35, "x": 2.0, "y": 3.455, "z": -7.6 },
+    { "id": "tower_top", "model": "towerSquareTopRoofHigh", "scale": 0.35, "x": 2.0, "y": 6.91, "z": -7.6 },
+    { "id": "tower_flag", "model": "flagBlue", "scale": 0.147, "x": 2.0, "y": 11.39, "z": -7.6, "ry": 0.25, "wind": { "axis": "y", "freq": 3.4, "amp": 0.18, "phase": 0 } },
+    { "id": "catapult", "model": "siegeCatapult", "articulated": "catapult", "scale": 0.168, "x": 1.45, "z": -0.55, "ry": -2.35 },
+    { "id": "banner", "model": "flagBannerLong", "scale": 0.126, "x": -2.55, "y": 0.0, "z": -4.205, "ry": 1.5708, "sitOnFloor": false, "alignTopY": 3.55, "wind": { "axis": "x", "freq": 2.8, "amp": 0.05, "phase": 0 } },
+    { "id": "shield_blue", "model": "shieldBlue", "scale": 0.322, "x": -0.15, "z": -1.10, "rx": -0.22, "ry": 0.32 },
+    { "id": "sword", "model": "sword", "scale": 0.336, "x": -0.55, "y": -0.20, "z": -0.82, "rx": 0.06, "ry": 0.35, "rz": 2.9816, "sitOnFloor": true },
+    { "id": "stairs", "model": "stairsStone", "scale": 0.4025, "x": -4.15, "z": -3.295, "ry": 1.5708 },
+    { "id": "ballista", "model": "siegeBallista", "scale": 0.161, "x": -3.35, "z": -1.55, "ry": -0.62 },
+    { "id": "wall_flag", "model": "flagWhite", "scale": 0.161, "x": -3.35, "y": 3.74, "z": -5.145, "ry": -0.2, "wind": { "axis": "y", "freq": 3.1, "amp": 0.20, "phase": 1.1 } },
+    { "id": "siege_tower", "model": "siegeTower", "scale": 0.252, "x": -5.45, "z": -10.8, "ry": -0.58 }
+  ],
+  "actions": [
+    {
+      "type": "catapult_launch",
+      "targetId": "catapult",
+      "windupStart": 7.55,
+      "launchTime": 8.05,
+      "armStartAngle": 0.08,
+      "armWindupAngle": 0.32,
+      "armEndAngle": -1.16,
+      "armReleaseAngle": -0.68,
+      "releaseDelay": 0.14,
+      "boulderRadius": 0.24,
+      "boulderColor": "#7a756c",
+      "boulderSpeed": 8.5,
+      "boulderUpSpeed": 10.2,
+      "gravity": 9.8,
+      "dustStart": 8.20,
+      "shakeStrength": 0.11
+    }
+  ],
+  "shots": [
+    {
+      "id": "wide",
+      "start": 0.0,
+      "end": 4.0,
+      "camera": {
+        "startPos": [-0.30, 1.85, 11.45],
+        "endPos": [-0.08, 1.72, 10.15],
+        "startTarget": [0.15, 3.05, -2.5],
+        "endTarget": [0.12, 2.85, -2.5],
+        "fov": 59
+      },
+      "character": {
+        "position": [-1.22, 0.0, 0.72],
+        "expression": "curious",
+        "gesture": "idle",
+        "beats": [
+          { "time": 2.0, "expression": "curious", "gesture": "pointing" }
+        ],
+        "bounceTriggers": [
+          { "time": 2.0, "duration": 0.45, "strength": 0.65 }
+        ]
+      },
+      "captions": [
+        { "start": 0.0, "end": 2.0, "text": "One guard." },
+        { "start": 2.0, "end": 4.0, "text": "Look right." }
+      ]
+    },
+    {
+      "id": "face",
+      "start": 4.0,
+      "end": 7.0,
+      "camera": {
+        "relativeTo": "character",
+        "startPos": [0.24, 0.18, 4.25],
+        "endPos": [0.06, 0.14, 3.65],
+        "startTarget": [-0.12, -0.26, 0.0],
+        "endTarget": [-0.26, -0.22, 0.0],
+        "fov": 47
+      },
+      "character": {
+        "position": [-1.22, 0.0, 0.72],
+        "expression": "smug",
+        "gesture": "pointing",
+        "beats": [
+          { "time": 5.5, "expression": "shocked", "gesture": "jumping_back" }
+        ],
+        "bounceTriggers": [
+          { "time": 4.02, "duration": 0.50, "strength": 0.78 },
+          { "time": 5.50, "duration": 0.52, "strength": 0.85 }
+        ],
+        "jumpArc": {
+          "start": 5.50,
+          "end": 6.45,
+          "height": 0.58,
+          "shiftX": -0.42,
+          "shiftZ": -0.10,
+          "tilt": 0.18
+        }
+      },
+      "captions": [
+        { "start": 4.0, "end": 5.5, "text": "He pointed." },
+        { "start": 5.5, "end": 7.0, "text": "Then jumped!" }
+      ]
+    },
+    {
+      "id": "prop",
+      "start": 7.0,
+      "end": 10.0,
+      "camera": {
+        "startPos": [5.85, 1.62, 5.75],
+        "endPos": [5.05, 1.46, 5.05],
+        "startTarget": [1.30, 1.08, -0.55],
+        "endTarget": [1.30, 1.15, -0.55],
+        "fov": 52
+      },
+      "character": {
+        "position": [-1.64, 0.0, 0.62],
+        "expression": "shocked",
+        "gesture": "jumping_back"
+      },
+      "captions": [
+        { "start": 7.0, "end": 8.15, "text": "The catapult." },
+        { "start": 8.15, "end": 10.05, "text": "Fire!" }
+      ]
+    }
+  ],
+  "keyframes": [
+    ["v1_shot1_wide.png", 1.2],
+    ["v1_shot1_point.png", 2.6],
+    ["v1_shot2_jump.png", 5.95],
+    ["v1_shot3_prop.png", 7.6],
+    ["v1_shot3_launch.png", 8.42]
+  ]
+}
