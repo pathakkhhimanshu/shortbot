@@ -12,6 +12,8 @@ import argparse
 import concurrent.futures
 import functools
 import http.server
+import json
+import re
 import shutil
 import socketserver
 import subprocess
@@ -136,11 +138,34 @@ def _build_storyboard_url(port: int, storyboard_arg: str) -> str:
     return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('./' + storyboard_arg.lstrip('./'))}"
 
 
+def build_loudnorm_filter(audio_path: Path, target_lufs: float = -14.0) -> str:
+    """Apply gentle speech compression + exact two-pass FFmpeg loudnorm targeting target_lufs."""
+    pre = "acompressor=threshold=-22dB:ratio=3:attack=5:release=80:makeup=2dB"
+    probe_cmd = [
+        "ffmpeg", "-hide_banner", "-i", str(audio_path.resolve()),
+        "-af", f"{pre},loudnorm=I={target_lufs}:TP=-1.0:LRA=11:print_format=json",
+        "-f", "null", "-",
+    ]
+    res = subprocess.run(probe_cmd, capture_output=True, text=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", res.stderr, flags=re.S)
+    if m:
+        stats = json.loads(m.group(0))
+        return (
+            f"{pre},loudnorm=I={target_lufs}:TP=-1.0:LRA=11:"
+            f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
+            f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
+            f"offset={stats['target_offset']}:linear=true"
+        )
+    return f"{pre},loudnorm=I={target_lufs}:TP=-1.0:LRA=11"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["shots", "video"], default="shots")
     parser.add_argument("--storyboard", default="storyboard.json")
     parser.add_argument("--audio", type=Path, default=None, help="Optional audio file (MP3/WAV/M4A) to mux into MP4")
+    parser.add_argument("--lufs", type=float, default=-14.0, help="Target voice loudness in LUFS when muxing audio")
+    parser.add_argument("--metrics-out", type=Path, default=None, help="Optional JSON path to save projected shot metrics")
     parser.add_argument("--preview", action="store_true", help="Fast half-resolution (540x960) 15 fps preview render")
     parser.add_argument("--out", default="test_scene_v1.mp4")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
@@ -168,6 +193,10 @@ def main() -> None:
             fonts = page.evaluate("Array.from(document.fonts).map(f => `${f.family}:${f.weight}:${f.status}`)")
             print("Metrics:", metrics, flush=True)
             print("Fonts:", fonts, flush=True)
+            if args.metrics_out is not None:
+                args.metrics_out.parent.mkdir(parents=True, exist_ok=True)
+                args.metrics_out.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+                print(f"Saved metrics to {args.metrics_out}", flush=True)
 
             if args.mode == "shots":
                 for filename, ts in board_info["keyframes"]:
@@ -229,7 +258,10 @@ def main() -> None:
                 "-pix_fmt", "yuv420p",
             ])
             if args.audio is not None:
+                af = build_loudnorm_filter(args.audio, target_lufs=args.lufs)
+                print(f"Normalizing audio to {args.lufs:.1f} LUFS: {af}", flush=True)
                 cmd.extend([
+                    "-af", af,
                     "-c:a", "aac",
                     "-b:a", "192k",
                     "-ar", "44100",

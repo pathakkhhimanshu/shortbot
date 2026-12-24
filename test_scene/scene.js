@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { createCharacter2D } from './character2d.js';
+import {
+  createCourtyardDressing,
+  createKitchenSet,
+  createLunchTableSet,
+  createRopeRig,
+} from './sets.js';
 
 const params = new URLSearchParams(window.location.search);
 const STORYBOARD_URL = params.get('storyboard') || './storyboard.json';
@@ -571,27 +577,78 @@ async function init() {
     if (entry.wind) windItems.push(entry);
   }
 
-  // Character rig
-  const character = createCharacter2D(THREE);
-  scene.add(character.group);
+  // Optional courtyard foreground/midground dressing (shrubs, barrels, stepping stones)
+  if (board.dressing) {
+    createCourtyardDressing(THREE, scene, board.dressing);
+  }
+
+  // Soft smoke texture shared by catapult dust, soup steam/splash, and kitchen pot steam
+  const smokeTex = createSoftSmokeTexture(board.smoke?.seed ?? 9);
+
+  // Optional procedural sets driven strictly by storyboard.json
+  const lunchSet = board.sets?.lunchTable ? createLunchTableSet(THREE, scene, smokeTex, board.sets.lunchTable) : null;
+  const kitchenSet = board.sets?.kitchen ? createKitchenSet(THREE, scene, smokeTex, board.sets.kitchen) : null;
+  const ropeRig = board.rope ? createRopeRig(THREE, scene, board.rope) : null;
+
+  // Multi-character map (defaults to single guard for backward compatibility)
+  const charDefs = board.characters ?? { guard: { role: 'guard', outfit: 'watchman' } };
+  const characters = new Map();
+  for (const [cid, cdef] of Object.entries(charDefs)) {
+    const chObj = createCharacter2D(THREE, cdef);
+    scene.add(chObj.group);
+    characters.set(cid, chObj);
+  }
+  const character = characters.get('guard') ?? [...characters.values()][0];
 
   // Action runtime objects (boulder + soft smoke sprites) created per catapult_launch action
-  const smokeTex = createSoftSmokeTexture(board.smoke?.seed ?? 9);
   const actionStates = (board.actions ?? [])
     .filter((a) => a.type === 'catapult_launch' && propMap.has(a.targetId))
     .map((cfg) => {
       const cat = propMap.get(cfg.targetId);
       const boulderMat = new THREE.MeshStandardMaterial({
-        color: cfg.boulderColor ?? '#7a756c',
+        color: cfg.boulderColor ?? '#8b8378',
         emissive: cfg.boulderEmissive ?? '#000000',
         emissiveIntensity: cfg.boulderEmissiveIntensity ?? 0.0,
-        roughness: 0.90,
+        roughness: 0.88,
         metalness: 0.04,
+        flatShading: true,
       });
-      const boulder = new THREE.Mesh(new THREE.IcosahedronGeometry(cfg.boulderRadius ?? 0.24, 1), boulderMat);
+      const br = cfg.boulderRadius ?? 0.24;
+      const boulder = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 0), boulderMat);
       boulder.castShadow = true;
       boulder.receiveShadow = true;
+      // Subtle dark stone ridge band so spinning is unmistakable frame-to-frame
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(br * 0.88, br * 0.14, 5, 10),
+        new THREE.MeshStandardMaterial({ color: '#4f4a43', roughness: 0.92, flatShading: true })
+      );
+      boulder.add(band);
       scene.add(boulder);
+
+      // Motion trail sprites & curved ribbon following behind the flying rock
+      const trailSprites = [];
+      for (let i = 0; i < 8; i++) {
+        const tm = new THREE.SpriteMaterial({
+          map: smokeTex,
+          color: i < 3 ? '#fffdf8' : '#e6eef5',
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false,
+        });
+        const tp = new THREE.Sprite(tm);
+        tp.visible = false;
+        scene.add(tp);
+        trailSprites.push(tp);
+      }
+      const trailMat = new THREE.MeshBasicMaterial({
+        color: '#fffdf5',
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false,
+      });
+      const trailMesh = new THREE.Mesh(new THREE.BufferGeometry(), trailMat);
+      trailMesh.visible = false;
+      scene.add(trailMesh);
 
       const smokeCfg = cfg.smoke ?? board.smoke ?? {};
       const spriteCount = smokeCfg.spriteCount ?? 18;
@@ -625,7 +682,7 @@ async function init() {
         sprites.push(sp);
       }
       scene.add(smokeGroup);
-      return { cfg, cat, boulder, smokeGroup, sprites, smokeDuration: smokeCfg.duration ?? 1.45 };
+      return { cfg, cat, boulder, trailSprites, trailMesh, smokeGroup, sprites, smokeDuration: smokeCfg.duration ?? 1.45 };
     });
 
   const shots = board.shots ?? [];
@@ -643,7 +700,7 @@ async function init() {
   function updateActions(time) {
     let totalShake = 0;
     for (const st of actionStates) {
-      const { cfg, cat, boulder, smokeGroup, sprites, smokeDuration } = st;
+      const { cfg, cat, boulder, trailSprites, trailMesh, smokeGroup, sprites, smokeDuration } = st;
       if (!cat || !cat.armPivot) continue;
 
       const windupStart = cfg.windupStart ?? 7.55;
@@ -687,6 +744,8 @@ async function init() {
         boulder.position.copy(tmpVec);
         boulder.visible = true;
         boulder.rotation.set(time * 0.2, time * 0.15, 0);
+        if (trailMesh) trailMesh.visible = false;
+        for (const tp of trailSprites ?? []) tp.visible = false;
       } else {
         const ft = time - releaseTime;
         const saved = cat.armPivot.rotation.z;
@@ -697,14 +756,59 @@ async function init() {
         cat.armPivot.rotation.z = saved;
         cat.root.updateMatrixWorld(true);
 
-        const dir = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), cat.root.rotation.y);
-        boulder.position.set(
-          startPos.x + dir.x * (ft * (cfg.boulderSpeed ?? 8.5)),
-          startPos.y + ft * (cfg.boulderUpSpeed ?? 10.2) - 0.5 * (cfg.gravity ?? 9.8) * ft * ft,
-          startPos.z + dir.z * (ft * (cfg.boulderSpeed ?? 8.5))
-        );
-        boulder.rotation.set(ft * 6.5, ft * 4.8, ft * 3.1);
-        boulder.visible = boulder.position.y > -0.5;
+        const evalFlightPos = (tFlight, out) => {
+          if (cfg.targetPos && cfg.flightDuration) {
+            const u = clamp01(tFlight / cfg.flightDuration);
+            const apex = cfg.arcHeight ?? 5.5;
+            out.lerpVectors(startPos, new THREE.Vector3(...cfg.targetPos), u);
+            out.y += 4 * apex * u * (1 - u);
+          } else {
+            const dir = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), cat.root.rotation.y);
+            out.set(
+              startPos.x + dir.x * (tFlight * (cfg.boulderSpeed ?? 8.5)),
+              startPos.y + tFlight * (cfg.boulderUpSpeed ?? 10.2) - 0.5 * (cfg.gravity ?? 9.8) * tFlight * tFlight,
+              startPos.z + dir.z * (tFlight * (cfg.boulderSpeed ?? 8.5))
+            );
+          }
+          return out;
+        };
+
+        const inFlight = cfg.targetPos && cfg.flightDuration
+          ? ft <= cfg.flightDuration + 0.05
+          : evalFlightPos(ft, tmpVec).y > -0.5;
+        evalFlightPos(ft, boulder.position);
+        // Fast spin so rocky facets + ridge band clearly rotate frame-to-frame!
+        boulder.rotation.set(ft * 9.5, ft * 7.2, ft * 4.8);
+        boulder.visible = inFlight;
+
+        // Motion trail ribbon + soft fading speed puffs behind the rock
+        if (inFlight && ft > 0.04) {
+          const span = Math.min(ft, 0.55);
+          const pts = [];
+          for (let k = 0; k < 8; k++) {
+            const tPast = ft - (span * (7 - k)) / 7;
+            pts.push(evalFlightPos(Math.max(0, tPast), new THREE.Vector3()));
+          }
+          const curve = new THREE.CatmullRomCurve3(pts);
+          if (trailMesh) {
+            trailMesh.geometry.dispose();
+            trailMesh.geometry = new THREE.TubeGeometry(curve, 14, (cfg.boulderRadius ?? 0.28) * 0.22, 6, false);
+            trailMesh.visible = true;
+          }
+          for (let i = 0; i < (trailSprites ?? []).length; i++) {
+            const frac = (i + 1) / trailSprites.length;
+            const tPast = ft - frac * Math.min(ft, 0.72);
+            const tp = trailSprites[i];
+            evalFlightPos(Math.max(0, tPast), tp.position);
+            const sc = (1 - frac * 0.48) * 0.95;
+            tp.scale.set(sc * 1.15, sc, 1);
+            tp.material.opacity = (1 - frac) * 0.52;
+            tp.visible = true;
+          }
+        } else {
+          if (trailMesh) trailMesh.visible = false;
+          for (const tp of trailSprites ?? []) tp.visible = false;
+        }
       }
 
       const dustStart = cfg.dustStart ?? launchTime + 0.16;
@@ -736,6 +840,81 @@ async function init() {
     return totalShake;
   }
 
+  function resolveCharSpec(shot, cid) {
+    if (shot.characters && Object.prototype.hasOwnProperty.call(shot.characters, cid)) {
+      return shot.characters[cid];
+    }
+    if (cid === 'guard' && shot.character) {
+      return shot.character;
+    }
+    return null;
+  }
+
+  function applyCharState(chObj, spec, time, p, camera) {
+    if (!spec || spec.visible === false) {
+      chObj.group.visible = false;
+      return { expression: 'curious', gesture: 'idle', posA: [0, 0, 0] };
+    }
+    chObj.group.visible = true;
+    const posA = spec.position ?? [0, 0, 0];
+    const posB = spec.endPosition ?? posA;
+    let cx = THREE.MathUtils.lerp(posA[0], posB[0], p);
+    let cy = THREE.MathUtils.lerp(posA[1], posB[1], p);
+    let cz = THREE.MathUtils.lerp(posA[2], posB[2], p);
+
+    let jumpHeight = 0;
+    let tiltZ = 0;
+    if (spec.jumpArc && time >= spec.jumpArc.start) {
+      const jp = clamp01((time - spec.jumpArc.start) / Math.max(0.01, spec.jumpArc.end - spec.jumpArc.start));
+      const arc = Math.sin(jp * Math.PI);
+      jumpHeight = arc * (spec.jumpArc.height ?? 0.65);
+      cx += (spec.jumpArc.shiftX ?? -0.55) * smoothstep(0, 1, jp);
+      cz += (spec.jumpArc.shiftZ ?? 0.0) * smoothstep(0, 1, jp);
+      tiltZ = arc * (spec.jumpArc.tilt ?? 0.16);
+    }
+    chObj.group.position.set(cx, cy, cz);
+
+    let expression = spec.expression ?? 'curious';
+    let gesture = spec.gesture ?? 'idle';
+    let outfit = spec.outfit;
+    let splattered = Boolean(spec.splattered);
+    if (spec.splatterTime !== undefined && time >= spec.splatterTime) {
+      splattered = true;
+    }
+    if (Array.isArray(spec.beats)) {
+      for (const b of spec.beats) {
+        if (time >= b.time) {
+          if (b.expression) expression = b.expression;
+          if (b.gesture) gesture = b.gesture;
+          if (b.outfit) outfit = b.outfit;
+          if (b.splattered !== undefined) splattered = Boolean(b.splattered);
+        }
+      }
+    }
+
+    let bounce = 0;
+    for (const bt of spec.bounceTriggers ?? []) {
+      bounce += bounceImpulse(time, bt.time, bt.duration ?? 0.48, bt.strength ?? 0.8);
+    }
+
+    chObj.update({
+      expression,
+      gesture,
+      outfit,
+      splattered,
+      t: time,
+      camera,
+      bounce,
+      jumpHeight,
+      tiltZ,
+      blinks: board.blinks ?? [],
+    });
+    return { expression, gesture, posA };
+  }
+
+  const tmpRopeStart = new THREE.Vector3();
+  const tmpRopeEnd = new THREE.Vector3();
+
   function renderFrame(t) {
     const time = Math.max(0, Math.min(DURATION, t));
 
@@ -752,62 +931,72 @@ async function init() {
     const shot = findShot(time);
     const p = smoothstep(shot.start, shot.end, time);
 
-    // Character placement + expression + gesture + bounce + jump-back arc
-    const ch = shot.character ?? {};
-    const posA = ch.position ?? [0, 0, 0];
-    const posB = ch.endPosition ?? posA;
-    let cx = THREE.MathUtils.lerp(posA[0], posB[0], p);
-    let cy = THREE.MathUtils.lerp(posA[1], posB[1], p);
-    let cz = THREE.MathUtils.lerp(posA[2], posB[2], p);
-
-    let jumpHeight = 0;
-    let tiltZ = 0;
-    if (ch.jumpArc) {
-      const jp = clamp01((time - ch.jumpArc.start) / Math.max(0.01, ch.jumpArc.end - ch.jumpArc.start));
-      if (time >= ch.jumpArc.start) {
-        const arc = Math.sin(jp * Math.PI);
-        jumpHeight = arc * (ch.jumpArc.height ?? 0.65);
-        cx += (ch.jumpArc.shiftX ?? -0.55) * smoothstep(0, 1, jp);
-        cz += (ch.jumpArc.shiftZ ?? 0.0) * smoothstep(0, 1, jp);
-        tiltZ = arc * (ch.jumpArc.tilt ?? 0.16);
-      }
+    if (lunchSet) {
+      lunchSet.update(time, board.sets.lunchTable.impactTime ?? 999);
     }
-    character.group.position.set(cx, cy, cz);
-
-    // Resolve timed expression/gesture beats inside shot (or simple single values)
-    let expression = ch.expression ?? 'curious';
-    let gesture = ch.gesture ?? 'idle';
-    if (Array.isArray(ch.beats)) {
-      for (const b of ch.beats) {
-        if (time >= b.time) {
-          if (b.expression) expression = b.expression;
-          if (b.gesture) gesture = b.gesture;
-        }
-      }
+    if (kitchenSet) {
+      kitchenSet.update(time);
     }
 
-    let bounce = 0;
-    for (const bt of ch.bounceTriggers ?? []) {
-      bounce += bounceImpulse(time, bt.time, bt.duration ?? 0.48, bt.strength ?? 0.8);
+    // Per-shot lighting override (e.g. cozy warm interior for kitchen shot)
+    if (shot.lighting) {
+      sun.intensity = shot.lighting.sunIntensity ?? (board.lighting?.sunIntensity ?? 3.15);
+      renderer.toneMappingExposure = shot.lighting.exposure ?? (board.lighting?.exposure ?? 1.08);
+    } else {
+      sun.intensity = board.lighting?.sunIntensity ?? 3.15;
+      renderer.toneMappingExposure = board.lighting?.exposure ?? 1.08;
+    }
+
+    // Pre-position characters so relative cameras can lock cleanly onto head height
+    const preStates = new Map();
+    for (const [cid, chObj] of characters.entries()) {
+      const spec = resolveCharSpec(shot, cid);
+      preStates.set(cid, applyCharState(chObj, spec, time, p, camera));
     }
 
     // Camera choreography from storyboard.json
     const sc = shot.camera;
-    lerpVec3(camPos, sc.startPos, sc.endPos ?? sc.startPos, p);
-    lerpVec3(camTarget, sc.startTarget, sc.endTarget ?? sc.startTarget, p);
+    if (sc.mode === 'follow_action_boulder' && actionStates.length > 0) {
+      const st = actionStates[sc.actionIndex ?? 0];
+      const bPos = st.boulder.position;
+      const offA = sc.startOffset ?? [2.8, 1.3, 4.2];
+      const offB = sc.endOffset ?? offA;
+      camPos.set(
+        bPos.x + THREE.MathUtils.lerp(offA[0], offB[0], p),
+        Math.max(1.2, bPos.y + THREE.MathUtils.lerp(offA[1], offB[1], p)),
+        bPos.z + THREE.MathUtils.lerp(offA[2], offB[2], p)
+      );
+      const lookOff = sc.lookAhead ?? [0, 0.0, 0];
+      camTarget.set(bPos.x + lookOff[0], bPos.y + lookOff[1], bPos.z + lookOff[2]);
+    } else {
+      lerpVec3(camPos, sc.startPos, sc.endPos ?? sc.startPos, p);
+      lerpVec3(camTarget, sc.startTarget, sc.endTarget ?? sc.startTarget, p);
+    }
+
     if (camShake !== 0) {
       camPos.x += camShake * 0.65;
       camPos.y += camShake;
     }
-    // Support relative camera follow modes cleanly if requested by storyboard
-    if (sc.relativeTo === 'character') {
-      const headY = character.group.position.y + character.headCenterLocalY;
-      camPos.x += posA[0];
+
+    if (sc.relativeTo && characters.has(sc.relativeTo)) {
+      const rc = characters.get(sc.relativeTo);
+      const rState = preStates.get(sc.relativeTo);
+      const headY = rc.group.position.y + rc.headCenterLocalY;
+      camPos.x += rState.posA[0];
       camPos.y += headY;
-      camPos.z += posA[2];
-      camTarget.x += posA[0];
+      camPos.z += rState.posA[2];
+      camTarget.x += rState.posA[0];
       camTarget.y += headY;
-      camTarget.z += posA[2];
+      camTarget.z += rState.posA[2];
+    } else if (sc.relativeTo === 'character') {
+      const rState = preStates.get('guard') ?? { posA: [0, 0, 0] };
+      const headY = character.group.position.y + character.headCenterLocalY;
+      camPos.x += rState.posA[0];
+      camPos.y += headY;
+      camPos.z += rState.posA[2];
+      camTarget.x += rState.posA[0];
+      camTarget.y += headY;
+      camTarget.z += rState.posA[2];
     }
 
     camera.fov = THREE.MathUtils.lerp(sc.fov ?? 48, sc.endFov ?? sc.fov ?? 48, p);
@@ -815,16 +1004,40 @@ async function init() {
     camera.updateProjectionMatrix();
     camera.lookAt(camTarget);
 
-    character.update({
-      expression,
-      gesture,
-      t: time,
-      camera,
-      bounce,
-      jumpHeight,
-      tiltZ,
-      blinks: board.blinks ?? [],
-    });
+    // Final billboard facing update against final camera position
+    const finalStates = new Map();
+    for (const [cid, chObj] of characters.entries()) {
+      const spec = resolveCharSpec(shot, cid);
+      finalStates.set(cid, applyCharState(chObj, spec, time, p, camera));
+    }
+
+    // Dynamic 3D rope linking catapult lever to guard's hands (or coiled on ground)
+    if (ropeRig) {
+      const cat = propMap.get(board.rope.targetId ?? 'catapult');
+      const rVisible = Boolean(shot.showRope && cat && character.group.visible);
+      if (rVisible) {
+        const gState = finalStates.get('guard') ?? { gesture: 'idle' };
+        const off = board.rope.catapultOffset ?? [-0.75, 1.05, 0.45];
+        tmpRopeStart.set(cat.center.x + off[0], off[1], cat.center.z + off[2]);
+        const isPull = gState.gesture === 'pulling' || gState.gesture === 'pulling_hard';
+        if (isPull && time < (board.rope.releaseTime ?? 999)) {
+          character.getHandWorldPos(gState.gesture, tmpRopeEnd);
+        } else {
+          tmpRopeEnd.set(character.group.position.x + 0.48, 0.14, character.group.position.z);
+        }
+        const tension =
+          time >= (board.rope.releaseTime ?? 999)
+            ? 0.0
+            : gState.gesture === 'pulling_hard'
+              ? 1.0
+              : gState.gesture === 'pulling'
+                ? 0.72
+                : 0.05;
+        ropeRig.update({ visible: true, startPt: tmpRopeStart, endPt: tmpRopeEnd, tension, t: time });
+      } else {
+        ropeRig.update({ visible: false });
+      }
+    }
 
     // Caption from active shot
     let capText = '';
@@ -840,31 +1053,46 @@ async function init() {
   }
 
   function computeMetrics() {
-    const out = { storyboard: STORYBOARD_URL, propsCount: (board.props ?? []).length };
+    const out = { storyboard: STORYBOARD_URL, propsCount: (board.props ?? []).length, wideShots: {} };
     const cat = propMap.get('catapult');
     const towerFlag = propMap.get('tower_flag');
 
     for (const s of shots) {
-      const mid = (s.start + s.end) * 0.5;
-      if (s.id === 'wide') {
-        renderFrame(s.start + 0.4);
-        const foot = projectPointPct(new THREE.Vector3(character.group.position.x, 0, character.group.position.z), camera);
-        const head = projectPointPct(new THREE.Vector3(character.group.position.x, 2.12, character.group.position.z), camera);
-        out.wide_charHeightPct = Number((foot.yPct - head.yPct).toFixed(1));
-        out.wide_charHeadTopYPct = head.yPct;
-        out.wide_charFeetYPct = foot.yPct;
-        if (towerFlag) out.wide_towerFlagTopYPct = projectPointPct(new THREE.Vector3(towerFlag.box.max.x, towerFlag.box.max.y, (towerFlag.box.min.z + towerFlag.box.max.z) / 2), camera).yPct;
-        if (cat) out.wide_catapultBoundsStart = projectBoundsPct(cat.root, camera);
-        renderFrame(s.end - 0.1);
-        if (cat) out.wide_catapultBoundsEnd = projectBoundsPct(cat.root, camera);
+      const isWide = Boolean(s.isWide || String(s.id).includes('wide'));
+      if (isWide) {
+        const probeT = s.start + (s.end - s.start) * 0.45;
+        renderFrame(probeT);
+        const focusId = s.focusCharacter ?? 'guard';
+        const focusChar = characters.get(focusId) ?? character;
+        if (focusChar.group.visible) {
+          const foot = projectPointPct(new THREE.Vector3(focusChar.group.position.x, focusChar.group.position.y, focusChar.group.position.z), camera);
+          const head = projectPointPct(new THREE.Vector3(focusChar.group.position.x, focusChar.group.position.y + 2.22, focusChar.group.position.z), camera);
+          const hPct = Number((foot.yPct - head.yPct).toFixed(1));
+          out.wideShots[s.id] = {
+            character: focusId,
+            charHeightPct: hPct,
+            charHeadTopYPct: head.yPct,
+            charFeetYPct: foot.yPct,
+          };
+          if (s.id === 'wide' || s.id === 'wide_wall') {
+            out.wide_charHeightPct = hPct;
+            out.wide_charHeadTopYPct = head.yPct;
+            out.wide_charFeetYPct = foot.yPct;
+            if (towerFlag) {
+              out.wide_towerFlagTopYPct = projectPointPct(
+                new THREE.Vector3(towerFlag.box.max.x, towerFlag.box.max.y, (towerFlag.box.min.z + towerFlag.box.max.z) / 2),
+                camera
+              ).yPct;
+            }
+          }
+        }
       }
-      if (s.id === 'prop' && cat) {
+      if ((s.id === 'prop' || s.id === 'catapult_broken') && cat) {
         renderFrame(s.start + 0.25);
-        out.prop_catapultBoundsStart = projectBoundsPct(cat.root, camera);
+        out[`${s.id}_catapultBoundsStart`] = projectBoundsPct(cat.root, camera);
         renderFrame(s.end - 0.1);
-        out.prop_catapultBoundsEnd = projectBoundsPct(cat.root, camera);
+        out[`${s.id}_catapultBoundsEnd`] = projectBoundsPct(cat.root, camera);
       }
-      void mid;
     }
     return out;
   }

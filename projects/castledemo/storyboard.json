@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "Castle Demo (Script + Voice Driven)",
+    "title": "Castle Demo v2 (Story-Exact)",
     "width": 1080,
     "height": 1920,
     "fps": 30,
     "duration": 19.331,
     "background": "#6db2f0",
     "fogColor": "#cbe1f7",
-    "fogDensity": 0.004
+    "fogDensity": 0.0028
   },
   "captionStyle": {
     "topPct": 70,
@@ -118,7 +118,7 @@
     "patchDark": "rgba(72,122,34,0.24)",
     "grassColor": "#96d44e",
     "grassEmissive": "#34601b",
-    "grassCount": 900,
+    "grassCount": 650,
     "grassPalette": [
       "#74b83c",
       "#84c848",
@@ -185,12 +185,136 @@
       }
     ]
   },
+  "dressing": {
+    "seed": 404,
+    "bushes": [
+      [
+        -4.6,
+        1.4,
+        1.2
+      ],
+      [
+        -3.7,
+        2.3,
+        0.95
+      ],
+      [
+        -5.2,
+        -3.5,
+        1.25
+      ],
+      [
+        5.8,
+        -3.8,
+        1.3
+      ]
+    ],
+    "barrels": [
+      [
+        -3.45,
+        -0.9,
+        1.0
+      ],
+      [
+        -3.85,
+        -0.35,
+        0.88
+      ],
+      [
+        3.3,
+        -1.8,
+        1.05
+      ],
+      [
+        3.8,
+        -1.2,
+        0.85
+      ]
+    ],
+    "stones": [
+      [
+        0.0,
+        -3.9,
+        0.52,
+        0.42
+      ],
+      [
+        0.18,
+        -3.1,
+        0.46,
+        0.38
+      ],
+      [
+        -0.12,
+        -2.3,
+        0.5,
+        0.4
+      ],
+      [
+        0.15,
+        -1.5,
+        0.44,
+        0.36
+      ],
+      [
+        -0.22,
+        -0.7,
+        0.48,
+        0.4
+      ],
+      [
+        0.08,
+        0.2,
+        0.45,
+        0.36
+      ]
+    ]
+  },
+  "sets": {
+    "lunchTable": {
+      "origin": [
+        18.0,
+        0.0,
+        -2.0
+      ],
+      "impactTime": 15.05,
+      "seed": 99
+    },
+    "kitchen": {
+      "origin": [
+        -26.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "rope": {
+    "targetId": "catapult",
+    "catapultOffset": [
+      -0.88,
+      1.15,
+      0.55
+    ],
+    "color": "#c99b56",
+    "radius": 0.048,
+    "releaseTime": 11.75
+  },
+  "characters": {
+    "guard": {
+      "role": "guard",
+      "outfit": "watchman"
+    },
+    "king": {
+      "role": "king",
+      "outfit": "royal"
+    }
+  },
   "smoke": {
     "seed": 77,
     "spriteCount": 24,
     "colorStart": "#ecdcc0",
     "colorEnd": "#cfd6de",
-    "duration": 2.1,
+    "duration": 2.0,
     "spread": 3.2,
     "rise": 2.3,
     "maxOpacity": 0.62
@@ -205,12 +329,8 @@
       4.23
     ],
     [
-      7.05,
-      7.18
-    ],
-    [
-      9.4,
-      9.53
+      6.95,
+      7.08
     ],
     [
       17.9,
@@ -407,58 +527,69 @@
     {
       "type": "catapult_launch",
       "targetId": "catapult",
-      "windupStart": 10.25,
-      "launchTime": 11.88,
+      "windupStart": 10.15,
+      "launchTime": 11.75,
       "armStartAngle": 0.08,
-      "armWindupAngle": 0.34,
+      "armWindupAngle": 0.36,
       "armEndAngle": -1.18,
       "armReleaseAngle": -0.68,
       "releaseDelay": 0.14,
-      "boulderRadius": 0.24,
+      "targetPos": [
+        18.0,
+        1.12,
+        -1.92
+      ],
+      "flightDuration": 3.16,
+      "arcHeight": 8.4,
+      "boulderRadius": 0.28,
       "boulderColor": "#7a756c",
-      "boulderSpeed": 8.6,
-      "boulderUpSpeed": 10.4,
-      "gravity": 9.8,
-      "dustStart": 12.04,
+      "dustStart": 11.9,
       "shakeStrength": 0.12
     }
   ],
   "shots": [
     {
-      "id": "wide",
+      "id": "wide_wall",
+      "isWide": true,
+      "focusCharacter": "guard",
       "start": 0.0,
-      "end": 2.7,
+      "end": 2.65,
       "camera": {
         "startPos": [
-          -0.3,
-          1.85,
-          11.55
+          -0.85,
+          5.85,
+          1.15
         ],
         "endPos": [
-          -0.08,
-          1.72,
-          10.4
+          -0.45,
+          5.75,
+          0.55
         ],
         "startTarget": [
-          0.15,
-          3.05,
-          -2.5
+          0.05,
+          5.55,
+          -5.05
         ],
         "endTarget": [
-          0.12,
-          2.88,
-          -2.5
-        ],
-        "fov": 59
-      },
-      "character": {
-        "position": [
-          -1.22,
           0.0,
-          0.72
+          5.5,
+          -5.05
         ],
-        "expression": "curious",
-        "gesture": "idle"
+        "fov": 52
+      },
+      "characters": {
+        "guard": {
+          "position": [
+            -0.25,
+            4.58,
+            -5.05
+          ],
+          "expression": "curious",
+          "gesture": "idle"
+        },
+        "king": {
+          "visible": false
+        }
       },
       "captions": [
         {
@@ -485,39 +616,46 @@
     },
     {
       "id": "catapult_broken",
-      "start": 2.7,
-      "end": 5.25,
+      "start": 2.65,
+      "end": 5.2,
+      "showRope": true,
       "camera": {
         "startPos": [
-          6.45,
+          7.55,
           1.88,
-          6.1
+          6.25
         ],
         "endPos": [
-          5.95,
+          6.95,
           1.76,
-          5.6
+          5.75
         ],
         "startTarget": [
-          1.9,
+          1.65,
           1.15,
           -0.45
         ],
         "endTarget": [
-          1.85,
+          1.58,
           1.18,
           -0.45
         ],
         "fov": 50
       },
-      "character": {
-        "position": [
-          -1.22,
-          0.0,
-          0.72
-        ],
-        "expression": "curious",
-        "gesture": "idle"
+      "characters": {
+        "guard": {
+          "position": [
+            -1.15,
+            0.0,
+            0.65
+          ],
+          "expression": "curious",
+          "gesture": "idle",
+          "visible": false
+        },
+        "king": {
+          "visible": false
+        }
       },
       "captions": [
         {
@@ -538,60 +676,65 @@
       ]
     },
     {
-      "id": "face_smile",
-      "start": 5.25,
-      "end": 8.2,
+      "id": "face_pull_rope",
+      "start": 5.2,
+      "end": 8.05,
+      "showRope": true,
       "camera": {
-        "relativeTo": "character",
         "startPos": [
-          0.22,
-          0.16,
-          4.3
+          -0.35,
+          1.75,
+          7.15
         ],
         "endPos": [
-          0.06,
-          0.14,
-          3.68
+          -0.15,
+          1.65,
+          6.55
         ],
         "startTarget": [
-          -0.1,
-          -0.24,
-          0.0
+          -0.45,
+          1.25,
+          -0.05
         ],
         "endTarget": [
-          -0.22,
-          -0.22,
-          0.0
+          -0.4,
+          1.22,
+          -0.05
         ],
-        "fov": 47
+        "fov": 53
       },
-      "character": {
-        "position": [
-          -1.22,
-          0.0,
-          0.72
-        ],
-        "expression": "smug",
-        "gesture": "idle",
-        "beats": [
-          {
-            "time": 6.2,
-            "expression": "smug",
-            "gesture": "pointing"
-          }
-        ],
-        "bounceTriggers": [
-          {
-            "time": 5.48,
-            "duration": 0.48,
-            "strength": 0.65
-          },
-          {
-            "time": 6.2,
-            "duration": 0.5,
-            "strength": 0.82
-          }
-        ]
+      "characters": {
+        "guard": {
+          "position": [
+            -1.15,
+            0.0,
+            0.65
+          ],
+          "expression": "smug",
+          "gesture": "idle",
+          "beats": [
+            {
+              "time": 6.2,
+              "expression": "smug",
+              "gesture": "pulling"
+            }
+          ],
+          "bounceTriggers": [
+            {
+              "time": 5.46,
+              "duration": 0.45,
+              "strength": 0.65
+            },
+            {
+              "time": 6.2,
+              "duration": 0.48,
+              "strength": 0.85
+            }
+          ]
+        },
+        "king": {
+          "visible": false
+        }
       },
       "captions": [
         {
@@ -612,59 +755,65 @@
       ]
     },
     {
-      "id": "wait_harder",
-      "start": 8.2,
+      "id": "pull_harder",
+      "start": 8.05,
       "end": 11.2,
+      "showRope": true,
       "camera": {
         "startPos": [
-          -0.25,
-          1.85,
-          9.1
+          2.95,
+          1.72,
+          8.25
         ],
         "endPos": [
-          0.15,
-          1.72,
-          8.35
+          2.45,
+          1.62,
+          7.45
         ],
         "startTarget": [
-          0.12,
-          1.55,
-          -0.5
+          0.35,
+          1.22,
+          -0.05
         ],
         "endTarget": [
-          0.22,
-          1.48,
-          -0.55
+          0.28,
+          1.2,
+          -0.05
         ],
-        "fov": 55
+        "fov": 56
       },
-      "character": {
-        "position": [
-          -1.22,
-          0.0,
-          0.72
-        ],
-        "expression": "curious",
-        "gesture": "idle",
-        "beats": [
-          {
-            "time": 9.82,
-            "expression": "smug",
-            "gesture": "pointing"
-          }
-        ],
-        "bounceTriggers": [
-          {
-            "time": 8.6,
-            "duration": 0.45,
-            "strength": 0.55
-          },
-          {
-            "time": 9.82,
-            "duration": 0.5,
-            "strength": 0.9
-          }
-        ]
+      "characters": {
+        "guard": {
+          "position": [
+            -1.15,
+            0.0,
+            0.65
+          ],
+          "expression": "curious",
+          "gesture": "pulling",
+          "beats": [
+            {
+              "time": 9.82,
+              "expression": "straining",
+              "gesture": "pulling_hard"
+            }
+          ],
+          "bounceTriggers": [
+            {
+              "time": 8.6,
+              "duration": 0.42,
+              "strength": 0.55
+            },
+            {
+              "time": 9.82,
+              "duration": 0.52,
+              "strength": 0.95
+            }
+          ]
+        },
+        "king": {
+          "visible": false
+        }
       },
       "captions": [
         {
@@ -685,40 +834,48 @@
       ]
     },
     {
-      "id": "prop",
+      "id": "rock_launch_follow",
       "start": 11.2,
-      "end": 14.2,
+      "end": 14.3,
       "camera": {
-        "startPos": [
-          7.35,
-          1.92,
-          7.65
+        "mode": "follow_action_boulder",
+        "actionIndex": 0,
+        "startOffset": [
+          2.85,
+          -1.25,
+          6.85
         ],
-        "endPos": [
-          6.75,
-          1.8,
-          7.05
+        "endOffset": [
+          1.35,
+          -0.95,
+          7.25
         ],
-        "startTarget": [
-          0.95,
-          1.38,
-          -0.45
+        "lookAhead": [
+          -1.85,
+          -1.15,
+          -0.85
         ],
-        "endTarget": [
-          0.88,
-          1.5,
-          -0.45
-        ],
-        "fov": 57
+        "fov": 58
       },
-      "character": {
-        "position": [
-          -1.22,
-          0.0,
-          0.72
-        ],
-        "expression": "shocked",
-        "gesture": "pointing"
+      "characters": {
+        "guard": {
+          "position": [
+            -1.15,
+            0.0,
+            0.65
+          ],
+          "expression": "shocked",
+          "gesture": "jumping_back"
+        },
+        "king": {
+          "position": [
+            18.0,
+            0.0,
+            -2.95
+          ],
+          "expression": "smug",
+          "gesture": "eating"
+        }
       },
       "captions": [
         {
@@ -738,71 +895,80 @@
         },
         {
           "start": 13.5,
-          "end": 14.2,
+          "end": 14.3,
           "text": "flew, and"
         }
       ]
     },
     {
-      "id": "reaction_lunch",
-      "start": 14.2,
-      "end": 16.75,
+      "id": "king_lunch_impact",
+      "focusCharacter": "king",
+      "start": 14.3,
+      "end": 16.8,
       "camera": {
-        "relativeTo": "character",
         "startPos": [
-          0.2,
-          0.16,
-          4.35
+          18.42,
+          2.52,
+          3.35
         ],
         "endPos": [
-          0.02,
-          0.12,
-          3.85
+          17.85,
+          2.38,
+          2.85
         ],
         "startTarget": [
-          -0.1,
-          -0.24,
-          0.0
+          18.0,
+          1.38,
+          -2.1
         ],
         "endTarget": [
-          -0.26,
-          -0.22,
-          0.0
+          18.0,
+          1.4,
+          -2.1
         ],
-        "fov": 48
+        "fov": 50
       },
-      "character": {
-        "position": [
-          -1.22,
-          0.0,
-          0.72
-        ],
-        "expression": "shocked",
-        "gesture": "jumping_back",
-        "bounceTriggers": [
-          {
-            "time": 14.44,
-            "duration": 0.52,
-            "strength": 0.88
-          },
-          {
-            "time": 15.58,
-            "duration": 0.46,
-            "strength": 0.65
+      "characters": {
+        "guard": {
+          "visible": false
+        },
+        "king": {
+          "position": [
+            18.0,
+            0.36,
+            -2.95
+          ],
+          "expression": "smug",
+          "gesture": "eating",
+          "splatterTime": 15.05,
+          "beats": [
+            {
+              "time": 15.05,
+              "expression": "shocked",
+              "gesture": "jumping_back",
+              "splattered": true
+            }
+          ],
+          "bounceTriggers": [
+            {
+              "time": 15.05,
+              "duration": 0.56,
+              "strength": 1.0
+            }
+          ],
+          "jumpArc": {
+            "start": 15.05,
+            "end": 15.95,
+            "height": 0.5,
+            "shiftX": -0.22,
+            "shiftZ": -0.25,
+            "tilt": 0.16
           }
-        ],
-        "jumpArc": {
-          "start": 14.44,
-          "end": 15.35,
-          "height": 0.58,
-          "shiftX": -0.42,
-          "shiftZ": -0.1,
-          "tilt": 0.18
         }
       },
       "captions": [
         {
-          "start": 14.2,
+          "start": 14.3,
           "end": 14.44,
           "text": "flew, and"
         },
@@ -829,47 +995,59 @@
       ]
     },
     {
-      "id": "ending_wide",
-      "start": 16.75,
+      "id": "kitchen_wide",
+      "isWide": true,
+      "focusCharacter": "guard",
+      "start": 16.8,
       "end": 19.331,
+      "lighting": {
+        "sunIntensity": 0.45,
+        "exposure": 1.12
+      },
       "camera": {
         "startPos": [
-          -0.18,
-          1.72,
-          10.2
+          -25.65,
+          2.02,
+          4.95
         ],
         "endPos": [
-          -0.36,
-          1.92,
-          11.75
+          -25.9,
+          2.08,
+          5.65
         ],
         "startTarget": [
-          0.1,
-          2.75,
-          -2.5
+          -26.0,
+          1.42,
+          -0.65
         ],
         "endTarget": [
-          0.15,
-          3.1,
-          -2.5
+          -26.0,
+          1.45,
+          -0.65
         ],
-        "fov": 59
+        "fov": 54
       },
-      "character": {
-        "position": [
-          -1.64,
-          0.0,
-          0.62
-        ],
-        "expression": "curious",
-        "gesture": "idle",
-        "bounceTriggers": [
-          {
-            "time": 17.18,
-            "duration": 0.45,
-            "strength": 0.5
-          }
-        ]
+      "characters": {
+        "guard": {
+          "position": [
+            -26.0,
+            0.08,
+            -0.15
+          ],
+          "outfit": "kitchen",
+          "expression": "curious",
+          "gesture": "idle",
+          "bounceTriggers": [
+            {
+              "time": 17.18,
+              "duration": 0.45,
+              "strength": 0.55
+            }
+          ]
+        },
+        "king": {
+          "visible": false
+        }
       },
       "captions": [
         {
@@ -897,32 +1075,36 @@
   ],
   "keyframes": [
     [
-      "shot1_wide.png",
+      "v3_shot1_wall.png",
       1.15
     ],
     [
-      "shot2_catapult_broken.png",
+      "v3_shot2_catapult.png",
       3.9
     ],
     [
-      "shot3_face_smile.png",
-      6.55
+      "v3_shot3_pull_rope.png",
+      6.95
     ],
     [
-      "shot4_wait_harder.png",
-      10.35
+      "v3_shot4_pull_harder.png",
+      10.45
     ],
     [
-      "shot5_prop_launch.png",
-      12.28
+      "v3_shot5_rock_follow.png",
+      12.65
     ],
     [
-      "shot6_reaction_lunch.png",
-      14.88
+      "v3_shot6_before.png",
+      14.68
     ],
     [
-      "shot7_ending_wide.png",
-      18.2
+      "v3_shot6_after.png",
+      15.42
+    ],
+    [
+      "v3_shot7_kitchen.png",
+      18.25
     ]
   ]
 }

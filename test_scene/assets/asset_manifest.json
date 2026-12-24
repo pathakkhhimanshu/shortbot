@@ -23,10 +23,14 @@
     "wallCorner": { "category": "architecture", "mtl": "wallCorner.mtl", "recommendedScale": 0.35 },
     "wallDoor": { "category": "architecture", "mtl": "wallDoor.mtl", "recommendedScale": 0.35 }
   },
+  "proceduralSets": ["lunchTable", "kitchen", "rope", "dressing"],
   "character": {
-    "expressions": ["curious", "smug", "shocked"],
-    "gestures": ["idle", "pointing", "jumping_back"]
+    "roles": ["guard", "king"],
+    "outfits": ["watchman", "kitchen", "royal"],
+    "expressions": ["curious", "smug", "shocked", "straining", "angry"],
+    "gestures": ["idle", "pointing", "jumping_back", "pulling", "pulling_hard", "eating"]
   },
   "actions": ["catapult_launch"],
-  "articulatedTypes": ["catapult"]
+  "articulatedTypes": ["catapult"],
+  "cameraModes": ["static", "follow_action_boulder"]
 }

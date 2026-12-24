@@ -1,0 +1,34 @@
+{
+  "storyboard": "/projects/castledemo/storyboard.json",
+  "propsCount": 19,
+  "wideShots": {
+    "wide_wall": {
+      "character": "guard",
+      "charHeightPct": 38.2,
+      "charHeadTopYPct": 28,
+      "charFeetYPct": 66.2
+    },
+    "kitchen_wide": {
+      "character": "guard",
+      "charHeightPct": 39.5,
+      "charHeadTopYPct": 35.1,
+      "charFeetYPct": 74.6
+    }
+  },
+  "wide_charHeightPct": 38.2,
+  "wide_charHeadTopYPct": 28,
+  "wide_charFeetYPct": 66.2,
+  "wide_towerFlagTopYPct": -36.7,
+  "catapult_broken_catapultBoundsStart": {
+    "minX": -1.5,
+    "maxX": 85.6,
+    "minY": 35.8,
+    "maxY": 69.4
+  },
+  "catapult_broken_catapultBoundsEnd": {
+    "minX": -5.1,
+    "maxX": 89.8,
+    "minY": 34.3,
+    "maxY": 72
+  }
+}

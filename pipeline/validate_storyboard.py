@@ -1,19 +1,52 @@
-"""Validate a storyboard.json against the asset manifest, style rules, and optional timings.json.
+"""Validate a storyboard.json against asset_manifest.json, framing rules, and optional timings/metrics.
+
+Checks:
+  - Model/material files exist on disk, valid articulated types & actions
+  - Valid character roles, outfits, expressions, gestures (single or multi-character)
+  - Contiguous timeline, duration match, verbatim word match vs timings.json
+  - Requirement 5: Every wide shot (isWide or id contains 'wide') has charHeightPct >= 28% (when --metrics passed)
+  - Requirement 6: No two shots share the same camera framing
 
 Usage:
     python3 pipeline/validate_storyboard.py \
         --storyboard projects/castledemo/storyboard.json \
         --manifest test_scene/assets/asset_manifest.json \
-        --timings projects/castledemo/timings.json
+        --timings projects/castledemo/timings.json \
+        --metrics projects/castledemo/shots/metrics.json
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
+
+
+def _vec_dist(a: list[float] | None, b: list[float] | None) -> float:
+    if not a or not b or len(a) != 3 or len(b) != 3:
+        return 999.0
+    return math.sqrt(sum((float(x) - float(y)) ** 2 for x, y in zip(a, b)))
+
+
+def _camera_signature_is_same(cam_a: dict[str, Any], cam_b: dict[str, Any]) -> bool:
+    mode_a = cam_a.get("mode", "static")
+    mode_b = cam_b.get("mode", "static")
+    if mode_a != mode_b:
+        return False
+    if mode_a == "follow_action_boulder":
+        return (
+            _vec_dist(cam_a.get("startOffset"), cam_b.get("startOffset")) < 0.35
+            and abs(float(cam_a.get("fov", 48)) - float(cam_b.get("fov", 48))) < 2.0
+        )
+    if cam_a.get("relativeTo") != cam_b.get("relativeTo"):
+        return False
+    pos_d = _vec_dist(cam_a.get("startPos"), cam_b.get("startPos"))
+    tgt_d = _vec_dist(cam_a.get("startTarget"), cam_b.get("startTarget"))
+    fov_d = abs(float(cam_a.get("fov", 48)) - float(cam_b.get("fov", 48)))
+    return pos_d < 0.65 and tgt_d < 0.65 and fov_d < 3.0
 
 
 def validate_storyboard(
@@ -21,16 +54,22 @@ def validate_storyboard(
     manifest: dict[str, Any],
     repo_root: Path,
     timings: dict[str, Any] | None = None,
+    metrics: dict[str, Any] | None = None,
+    min_wide_char_pct: float = 28.0,
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
     models = manifest.get("models", {})
     base_path = repo_root / manifest.get("basePath", "test_scene/assets/kenney_castle_kit")
-    valid_exprs = set(manifest.get("character", {}).get("expressions", []))
-    valid_gestures = set(manifest.get("character", {}).get("gestures", []))
+    char_cfg = manifest.get("character", {})
+    valid_roles = set(char_cfg.get("roles", ["guard"]))
+    valid_outfits = set(char_cfg.get("outfits", ["watchman"]))
+    valid_exprs = set(char_cfg.get("expressions", []))
+    valid_gestures = set(char_cfg.get("gestures", []))
     valid_actions = set(manifest.get("actions", []))
     valid_articulated = set(manifest.get("articulatedTypes", []))
+    valid_cam_modes = set(manifest.get("cameraModes", ["static"]))
 
     meta = board.get("meta", {})
     duration = float(meta.get("duration", 0.0))
@@ -38,6 +77,14 @@ def validate_storyboard(
         errors.append("meta.duration must be > 0")
     if meta.get("width") != 1080 or meta.get("height") != 1920:
         warnings.append(f"meta resolution is {meta.get('width')}x{meta.get('height')} (target 1080x1920)")
+
+    # Validate global character definitions
+    char_defs = board.get("characters", {"guard": {"role": "guard", "outfit": "watchman"}})
+    for cid, cdef in char_defs.items():
+        if cdef.get("role", "guard") not in valid_roles:
+            errors.append(f"characters['{cid}'] uses unknown role '{cdef.get('role')}'")
+        if "outfit" in cdef and cdef["outfit"] not in valid_outfits:
+            errors.append(f"characters['{cid}'] uses unknown outfit '{cdef['outfit']}'")
 
     # Caption style rules (style/STYLE.md)
     cap_style = board.get("captionStyle", {})
@@ -87,20 +134,48 @@ def validate_storyboard(
         if launch_time is not None and not (0 <= float(launch_time) <= duration):
             errors.append(f"actions[{i}].launchTime={launch_time} outside [0, {duration}]")
 
-    # Shots coverage & character validation
+    # Shots coverage, distinct camera framing, & character validation
     shots = board.get("shots", [])
     if not shots:
         errors.append("storyboard has no shots")
         return errors, warnings
 
+    def _validate_char_block(sid: str, label: str, ch: dict[str, Any], s_start: float, s_end: float) -> None:
+        if ch.get("visible") is False:
+            return
+        expr = ch.get("expression", "curious")
+        gest = ch.get("gesture", "idle")
+        if expr not in valid_exprs:
+            errors.append(f"Shot '{sid}' ({label}) uses unknown expression '{expr}'")
+        if gest not in valid_gestures:
+            errors.append(f"Shot '{sid}' ({label}) uses unknown gesture '{gest}'")
+        if "outfit" in ch and ch["outfit"] not in valid_outfits:
+            errors.append(f"Shot '{sid}' ({label}) uses unknown outfit '{ch['outfit']}'")
+        for bi, beat in enumerate(ch.get("beats", [])):
+            bt = float(beat.get("time", -1))
+            if not (s_start <= bt <= s_end):
+                warnings.append(f"Shot '{sid}' ({label}) beats[{bi}].time={bt} outside shot range [{s_start}, {s_end}]")
+            if "expression" in beat and beat["expression"] not in valid_exprs:
+                errors.append(f"Shot '{sid}' ({label}) beats[{bi}] uses unknown expression '{beat['expression']}'")
+            if "gesture" in beat and beat["gesture"] not in valid_gestures:
+                errors.append(f"Shot '{sid}' ({label}) beats[{bi}] uses unknown gesture '{beat['gesture']}'")
+            if "outfit" in beat and beat["outfit"] not in valid_outfits:
+                errors.append(f"Shot '{sid}' ({label}) beats[{bi}] uses unknown outfit '{beat['outfit']}'")
+
     prev_end = 0.0
     shot_ids: set[str] = set()
+    seen_cams: list[tuple[str, dict[str, Any]]] = []
     board_captions: list[dict[str, Any]] = []
+    wide_ids: list[str] = []
+
     for i, shot in enumerate(shots):
         sid = shot.get("id", f"shot_{i}")
         if sid in shot_ids:
             errors.append(f"Duplicate shot id: '{sid}'")
         shot_ids.add(sid)
+
+        if shot.get("isWide") or "wide" in sid.lower():
+            wide_ids.append(sid)
 
         s_start = float(shot.get("start", -1))
         s_end = float(shot.get("end", -1))
@@ -117,26 +192,26 @@ def validate_storyboard(
             warnings.append(f"Shot '{sid}' duration {seg_dur:.2f}s slightly outside target 2.5-4.0s")
 
         cam = shot.get("camera", {})
-        if not cam.get("startPos") or not cam.get("startTarget"):
+        cmode = cam.get("mode", "static")
+        if cmode not in valid_cam_modes:
+            errors.append(f"Shot '{sid}' uses unknown camera mode '{cmode}'")
+        elif cmode == "static" and (not cam.get("startPos") or not cam.get("startTarget")):
             errors.append(f"Shot '{sid}' camera missing startPos or startTarget")
 
-        ch = shot.get("character", {})
-        expr = ch.get("expression", "curious")
-        gest = ch.get("gesture", "idle")
-        if expr not in valid_exprs:
-            errors.append(f"Shot '{sid}' uses unknown expression '{expr}'")
-        if gest not in valid_gestures:
-            errors.append(f"Shot '{sid}' uses unknown gesture '{gest}'")
-        for bi, beat in enumerate(ch.get("beats", [])):
-            bt = float(beat.get("time", -1))
-            if not (s_start <= bt <= s_end):
-                warnings.append(f"Shot '{sid}' beats[{bi}].time={bt} outside shot range [{s_start}, {s_end}]")
-            if "expression" in beat and beat["expression"] not in valid_exprs:
-                errors.append(f"Shot '{sid}' beats[{bi}] uses unknown expression '{beat['expression']}'")
-            if "gesture" in beat and beat["gesture"] not in valid_gestures:
-                errors.append(f"Shot '{sid}' beats[{bi}] uses unknown gesture '{beat['gesture']}'")
+        for prev_sid, prev_cam in seen_cams:
+            if _camera_signature_is_same(prev_cam, cam):
+                errors.append(f"Duplicate camera framing: Shot '{sid}' matches Shot '{prev_sid}'")
+        seen_cams.append((sid, cam))
 
-        # Captions inside shot
+        if "characters" in shot:
+            for cid, cspec in shot["characters"].items():
+                if cid not in char_defs:
+                    errors.append(f"Shot '{sid}' references undeclared character '{cid}'")
+                else:
+                    _validate_char_block(sid, cid, cspec, s_start, s_end)
+        elif "character" in shot:
+            _validate_char_block(sid, "guard", shot["character"], s_start, s_end)
+
         prev_cap_end = s_start - 0.01
         for ci, cap in enumerate(shot.get("captions", [])):
             cs = float(cap.get("start", -1))
@@ -169,13 +244,12 @@ def validate_storyboard(
         if not (0 <= ts <= duration):
             errors.append(f"Keyframe '{kf[0]}' time {ts} outside [0, {duration}]")
 
-    # Exact verification against timings.json (if supplied)
+    # Exact verification against timings.json
     if timings is not None:
         audio_dur = float(timings.get("duration", 0.0))
         if abs(duration - audio_dur) > 0.05:
             errors.append(f"meta.duration ({duration:.3f}s) does not match timings.json duration ({audio_dur:.3f}s)")
 
-        # Reconstruct full verbatim word sequence from storyboard captions (deduplicating split boundary chunks)
         merged_texts: list[str] = []
         for cap in board_captions:
             if merged_texts and merged_texts[-1] == cap["text"]:
@@ -189,6 +263,27 @@ def validate_storyboard(
                 f"({len(board_words)} vs {len(expected_words)})"
             )
 
+    # Requirement 5: Wide-shot character height check from rendered projection metrics
+    if metrics is not None:
+        wide_metrics = metrics.get("wideShots", {})
+        for wid in wide_ids:
+            if wid not in wide_metrics:
+                warnings.append(f"No wide-shot height metric found for '{wid}' in metrics.json")
+                continue
+            pct = float(wide_metrics[wid].get("charHeightPct", 0.0))
+            if pct < min_wide_char_pct:
+                errors.append(
+                    f"Wide shot '{wid}' character height is {pct:.1f}% "
+                    f"(minimum required: {min_wide_char_pct:.1f}%)"
+                )
+        if not wide_metrics and wide_ids and "wide_charHeightPct" in metrics:
+            pct = float(metrics["wide_charHeightPct"])
+            if pct < min_wide_char_pct:
+                errors.append(
+                    f"Wide shot character height is {pct:.1f}% "
+                    f"(minimum required: {min_wide_char_pct:.1f}%)"
+                )
+
     return errors, warnings
 
 
@@ -197,14 +292,19 @@ def main() -> None:
     parser.add_argument("--storyboard", required=True, type=Path)
     parser.add_argument("--manifest", default=Path("test_scene/assets/asset_manifest.json"), type=Path)
     parser.add_argument("--timings", default=None, type=Path)
+    parser.add_argument("--metrics", default=None, type=Path, help="Projected shot metrics JSON from render.py --metrics-out")
+    parser.add_argument("--min-wide-pct", type=float, default=28.0)
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
     board = json.loads(args.storyboard.read_text(encoding="utf-8"))
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     timings = json.loads(args.timings.read_text(encoding="utf-8")) if args.timings else None
+    metrics = json.loads(args.metrics.read_text(encoding="utf-8")) if args.metrics else None
 
-    errors, warnings = validate_storyboard(board, manifest, repo_root, timings=timings)
+    errors, warnings = validate_storyboard(
+        board, manifest, repo_root, timings=timings, metrics=metrics, min_wide_char_pct=args.min_wide_pct
+    )
 
     print(
         f"Validated {args.storyboard}: {len(board.get('shots', []))} shots, "
