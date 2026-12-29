@@ -1,0 +1,18 @@
+{
+  "storyboard": "/projects/tank/storyboard_batch2.json",
+  "propsCount": 15,
+  "wideShots": {
+    "night_transition": {
+      "character": "sound_engineer",
+      "charHeightPct": 34,
+      "charHeadTopYPct": 43.8,
+      "charFeetYPct": 77.8
+    },
+    "warn_commander": {
+      "character": "pilot",
+      "charHeightPct": 32.7,
+      "charHeadTopYPct": 38.3,
+      "charFeetYPct": 71
+    }
+  }
+}

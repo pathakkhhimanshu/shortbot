@@ -1,0 +1,1101 @@
+{
+  "meta": {
+    "title": "Ghost Army \u2014 Batch 1 (Shots 1-8)",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 26.25
+  },
+  "captionStyle": {
+    "topPct": 70,
+    "fontSizePx": 65,
+    "color": "#ffffff",
+    "strokePx": 3.8,
+    "strokeColor": "#111318"
+  },
+  "sets": {
+    "coastWater": {
+      "origin": [
+        55.0,
+        0.0,
+        0.0
+      ]
+    },
+    "commandTent": {
+      "origin": [
+        -45.0,
+        0.0,
+        0.0
+      ]
+    },
+    "dirtRoad": {
+      "origin": [
+        0.0,
+        0.0,
+        -4.4
+      ],
+      "length": 54,
+      "width": 4.4
+    }
+  },
+  "characters": {
+    "soldier1": {
+      "role": "soldier",
+      "outfit": "olive"
+    },
+    "soldier2": {
+      "role": "soldier",
+      "outfit": "olive"
+    },
+    "general": {
+      "role": "general",
+      "outfit": "general"
+    },
+    "artist": {
+      "role": "artist",
+      "outfit": "artist"
+    },
+    "actor": {
+      "role": "actor",
+      "outfit": "actor"
+    },
+    "sound_engineer": {
+      "role": "sound_engineer",
+      "outfit": "sound_engineer"
+    }
+  },
+  "blinks": [
+    [
+      1.4,
+      1.53
+    ],
+    [
+      9.0,
+      9.13
+    ],
+    [
+      19.4,
+      19.53
+    ]
+  ],
+  "props": [
+    {
+      "id": "tank_hero",
+      "model": "inflatable_tank",
+      "scale": 0.84,
+      "x": 1.15,
+      "y": 0.0,
+      "z": -0.15,
+      "ry": -0.62
+    },
+    {
+      "id": "tank_bg",
+      "model": "inflatable_tank",
+      "scale": 0.8,
+      "x": -3.2,
+      "y": 0.0,
+      "z": -2.4,
+      "ry": -0.35
+    },
+    {
+      "id": "pump",
+      "model": "hand_pump",
+      "scale": 1.0,
+      "x": -0.52,
+      "y": 0.0,
+      "z": 0.58
+    },
+    {
+      "id": "truck_pass",
+      "model": "army_truck",
+      "scale": 0.95,
+      "x": -9.0,
+      "y": 0.0,
+      "z": -4.4,
+      "ry": 1.5708,
+      "defaultVisible": false
+    },
+    {
+      "id": "tree_hide",
+      "model": "pine_oak_tree",
+      "variant": "oak",
+      "scale": 1.32,
+      "x": 3.35,
+      "y": 0.0,
+      "z": -1.25
+    },
+    {
+      "id": "tree_bg1",
+      "model": "pine_oak_tree",
+      "variant": "pine",
+      "scale": 1.25,
+      "x": -5.6,
+      "y": 0.0,
+      "z": -8.2
+    },
+    {
+      "id": "tree_bg2",
+      "model": "pine_oak_tree",
+      "variant": "oak",
+      "scale": 1.15,
+      "x": 6.2,
+      "y": 0.0,
+      "z": -8.6
+    },
+    {
+      "id": "tree_bg3",
+      "model": "pine_oak_tree",
+      "variant": "pine",
+      "scale": 1.35,
+      "x": -0.6,
+      "y": 0.0,
+      "z": -10.0
+    },
+    {
+      "id": "crates",
+      "model": "crate_stack",
+      "scale": 0.92,
+      "x": -3.85,
+      "y": 0.0,
+      "z": -1.85,
+      "ry": 0.35
+    },
+    {
+      "id": "radio_box",
+      "model": "radio_console",
+      "scale": 1.0,
+      "x": 0.95,
+      "y": 0.0,
+      "z": 0.45,
+      "ry": -0.45,
+      "defaultVisible": false
+    }
+  ],
+  "shots": [
+    {
+      "id": "pump_wide",
+      "isWide": true,
+      "focusCharacter": "soldier1",
+      "mood": "day",
+      "start": 0.0,
+      "end": 3.5,
+      "hose": {
+        "pumpId": "pump",
+        "tankId": "tank_hero"
+      },
+      "camera": {
+        "startPos": [
+          -0.08,
+          2.08,
+          8.25
+        ],
+        "endPos": [
+          -0.06,
+          1.94,
+          7.65
+        ],
+        "startTarget": [
+          0.02,
+          1.18,
+          0.0
+        ],
+        "endTarget": [
+          0.04,
+          1.16,
+          0.0
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "position": [
+            0.78,
+            0.0,
+            -0.92
+          ],
+          "rotation": [
+            0,
+            -0.82,
+            0
+          ],
+          "inflate": 0.52,
+          "inflateEnd": 1.0
+        },
+        "pump": {
+          "position": [
+            -0.46,
+            0.0,
+            0.62
+          ],
+          "pump": true
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "soldier1": {
+          "position": [
+            -1.14,
+            0.0,
+            0.62
+          ],
+          "expression": "straining",
+          "gesture": "pumping",
+          "bounceTriggers": [
+            {
+              "time": 1.4,
+              "strength": 0.5
+            }
+          ]
+        }
+      },
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 0.4,
+          "text": "He spent"
+        },
+        {
+          "start": 0.4,
+          "end": 1.2,
+          "text": "six months"
+        },
+        {
+          "start": 1.2,
+          "end": 2.34,
+          "text": "pumping air"
+        },
+        {
+          "start": 2.34,
+          "end": 2.86,
+          "text": "into rubber"
+        },
+        {
+          "start": 2.86,
+          "end": 3.24,
+          "text": "tanks..."
+        }
+      ]
+    },
+    {
+      "id": "war_across_water",
+      "mood": "war_dusk",
+      "showCoast": true,
+      "hideGround": true,
+      "start": 3.5,
+      "end": 7.5,
+      "camera": {
+        "startPos": [
+          55.15,
+          2.7,
+          12.25
+        ],
+        "endPos": [
+          55.05,
+          2.55,
+          11.45
+        ],
+        "startTarget": [
+          55.1,
+          1.85,
+          -28.0
+        ],
+        "endTarget": [
+          55.0,
+          1.95,
+          -28.0
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "visible": false
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "tree_hide": {
+          "visible": false
+        },
+        "tree_bg1": {
+          "visible": false
+        },
+        "tree_bg2": {
+          "visible": false
+        },
+        "tree_bg3": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "soldier1": {
+          "position": [
+            54.05,
+            0.08,
+            5.15
+          ],
+          "expression": "shocked",
+          "gesture": "idle"
+        }
+      },
+      "captions": [
+        {
+          "start": 3.66,
+          "end": 4.06,
+          "text": "while the"
+        },
+        {
+          "start": 4.06,
+          "end": 4.88,
+          "text": "biggest war"
+        },
+        {
+          "start": 4.88,
+          "end": 5.5,
+          "text": "in history"
+        },
+        {
+          "start": 5.5,
+          "end": 6.62,
+          "text": "raged right"
+        },
+        {
+          "start": 6.62,
+          "end": 7.14,
+          "text": "across the"
+        },
+        {
+          "start": 7.14,
+          "end": 7.44,
+          "text": "water."
+        }
+      ]
+    },
+    {
+      "id": "truck_passes",
+      "mood": "day",
+      "dustTruckId": "truck_pass",
+      "start": 7.5,
+      "end": 10.1,
+      "camera": {
+        "startPos": [
+          -0.65,
+          2.02,
+          7.85
+        ],
+        "endPos": [
+          -0.45,
+          1.96,
+          7.45
+        ],
+        "startTarget": [
+          -0.15,
+          1.42,
+          -2.5
+        ],
+        "endTarget": [
+          0.05,
+          1.4,
+          -2.5
+        ],
+        "fov": 54
+      },
+      "props": {
+        "truck_pass": {
+          "visible": true,
+          "position": [
+            -6.8,
+            0.0,
+            -4.4
+          ],
+          "endPosition": [
+            2.8,
+            0.0,
+            -4.4
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ]
+        },
+        "tank_hero": {
+          "position": [
+            3.3,
+            0.0,
+            -1.6
+          ],
+          "rotation": [
+            0,
+            -0.7,
+            0
+          ],
+          "inflate": 1.0
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        },
+        "tree_hide": {
+          "position": [
+            6.2,
+            0.0,
+            -1.8
+          ]
+        }
+      },
+      "characters": {
+        "soldier1": {
+          "position": [
+            1.08,
+            0.0,
+            1.15
+          ],
+          "expression": "shocked",
+          "gesture": "jumping_back"
+        }
+      },
+      "captions": [
+        {
+          "start": 8.16,
+          "end": 8.76,
+          "text": "Whenever a"
+        },
+        {
+          "start": 8.76,
+          "end": 9.24,
+          "text": "truck drove"
+        },
+        {
+          "start": 9.24,
+          "end": 9.66,
+          "text": "past,"
+        }
+      ]
+    },
+    {
+      "id": "lift_tank",
+      "mood": "day",
+      "start": 10.1,
+      "end": 13.85,
+      "camera": {
+        "startPos": [
+          0.22,
+          1.95,
+          9.25
+        ],
+        "endPos": [
+          0.18,
+          1.92,
+          8.65
+        ],
+        "startTarget": [
+          0.22,
+          1.85,
+          0.0
+        ],
+        "endTarget": [
+          0.22,
+          1.88,
+          0.0
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "position": [
+            0.0,
+            1.88,
+            -0.35
+          ],
+          "endPosition": [
+            0.0,
+            1.98,
+            -0.35
+          ],
+          "rotation": [
+            0,
+            1.52,
+            0
+          ],
+          "inflate": 1.0
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "soldier1": {
+          "position": [
+            -0.74,
+            0.0,
+            0.58
+          ],
+          "expression": "straining",
+          "gesture": "lifting_overhead",
+          "bounceTriggers": [
+            {
+              "time": 11.2,
+              "strength": 0.65
+            }
+          ]
+        },
+        "soldier2": {
+          "position": [
+            0.74,
+            0.0,
+            0.58
+          ],
+          "expression": "straining",
+          "gesture": "lifting_overhead",
+          "bounceTriggers": [
+            {
+              "time": 11.2,
+              "strength": 0.65
+            }
+          ]
+        }
+      },
+      "captions": [
+        {
+          "start": 10.34,
+          "end": 10.96,
+          "text": "soldiers lifted"
+        },
+        {
+          "start": 10.96,
+          "end": 11.84,
+          "text": "a FOUR-TON"
+        },
+        {
+          "start": 11.84,
+          "end": 12.66,
+          "text": "Sherman tank"
+        },
+        {
+          "start": 12.66,
+          "end": 13.48,
+          "text": "straight off"
+        },
+        {
+          "start": 13.48,
+          "end": 13.85,
+          "text": "the ground"
+        }
+      ]
+    },
+    {
+      "id": "drop_behind_tree",
+      "isWide": true,
+      "focusCharacter": "soldier1",
+      "mood": "day",
+      "dustTruckId": "truck_pass",
+      "start": 13.85,
+      "end": 17.55,
+      "camera": {
+        "startPos": [
+          3.35,
+          2.02,
+          7.65
+        ],
+        "endPos": [
+          3.15,
+          1.94,
+          7.1
+        ],
+        "startTarget": [
+          2.75,
+          1.35,
+          -0.75
+        ],
+        "endTarget": [
+          2.65,
+          1.32,
+          -0.75
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "position": [
+            2.65,
+            1.65,
+            -3.25
+          ],
+          "endPosition": [
+            2.65,
+            0.0,
+            -3.25
+          ],
+          "rotation": [
+            0,
+            1.25,
+            0.12
+          ],
+          "endRotation": [
+            0,
+            1.25,
+            0.0
+          ],
+          "inflate": 1.0,
+          "dropBounce": {
+            "dropStart": 14.95,
+            "impactTime": 15.62,
+            "bounceHeight": 0.42
+          }
+        },
+        "truck_pass": {
+          "visible": true,
+          "position": [
+            -9.5,
+            0.0,
+            -4.4
+          ],
+          "endPosition": [
+            -1.4,
+            0.0,
+            -4.4
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ]
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "soldier1": {
+          "position": [
+            1.48,
+            0.0,
+            0.35
+          ],
+          "expression": "smug",
+          "gesture": "lowering"
+        },
+        "soldier2": {
+          "position": [
+            4.02,
+            0.0,
+            0.35
+          ],
+          "expression": "smug",
+          "gesture": "lowering"
+        }
+      },
+      "captions": [
+        {
+          "start": 13.85,
+          "end": 13.86,
+          "text": "the ground"
+        },
+        {
+          "start": 13.86,
+          "end": 14.54,
+          "text": "with their"
+        },
+        {
+          "start": 14.54,
+          "end": 15.46,
+          "text": "bare hands..."
+        },
+        {
+          "start": 15.46,
+          "end": 16.36,
+          "text": "and dropped"
+        },
+        {
+          "start": 16.36,
+          "end": 16.86,
+          "text": "it behind"
+        },
+        {
+          "start": 16.86,
+          "end": 17.26,
+          "text": "a tree!!"
+        }
+      ],
+      "dropDust": {
+        "impactTime": 15.62,
+        "duration": 0.95,
+        "position": [
+          2.45,
+          0.22,
+          -2.65
+        ],
+        "spread": 1.95,
+        "scale": 0.88,
+        "opacity": 0.5
+      }
+    },
+    {
+      "id": "general_tent",
+      "mood": "tent",
+      "showTent": true,
+      "hideGround": true,
+      "start": 17.55,
+      "end": 21.2,
+      "camera": {
+        "startPos": [
+          -44.65,
+          2.02,
+          5.25
+        ],
+        "endPos": [
+          -44.9,
+          1.94,
+          4.75
+        ],
+        "startTarget": [
+          -45.0,
+          1.52,
+          -0.95
+        ],
+        "endTarget": [
+          -45.0,
+          1.5,
+          -0.95
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "visible": false
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "tree_hide": {
+          "visible": false
+        },
+        "tree_bg1": {
+          "visible": false
+        },
+        "tree_bg2": {
+          "visible": false
+        },
+        "tree_bg3": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "general": {
+          "position": [
+            -45.0,
+            0.12,
+            -0.25
+          ],
+          "expression": "deadpan",
+          "gesture": "salute"
+        }
+      },
+      "captions": [
+        {
+          "start": 17.92,
+          "end": 18.62,
+          "text": "His own"
+        },
+        {
+          "start": 18.62,
+          "end": 19.36,
+          "text": "generals thought"
+        },
+        {
+          "start": 19.36,
+          "end": 19.9,
+          "text": "the whole"
+        },
+        {
+          "start": 19.9,
+          "end": 20.58,
+          "text": "unit was"
+        },
+        {
+          "start": 20.58,
+          "end": 20.96,
+          "text": "a joke..."
+        }
+      ]
+    },
+    {
+      "id": "artists_actors",
+      "mood": "day",
+      "start": 21.2,
+      "end": 23.75,
+      "camera": {
+        "startPos": [
+          -0.35,
+          1.85,
+          6.45
+        ],
+        "endPos": [
+          -0.15,
+          1.78,
+          5.95
+        ],
+        "startTarget": [
+          0.0,
+          1.32,
+          -0.15
+        ],
+        "endTarget": [
+          0.02,
+          1.3,
+          -0.15
+        ],
+        "fov": 54
+      },
+      "props": {
+        "tank_hero": {
+          "position": [
+            0.05,
+            0.0,
+            -2.35
+          ],
+          "rotation": [
+            0,
+            -2.45,
+            0
+          ],
+          "inflate": 1.0
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "artist": {
+          "position": [
+            -1.06,
+            0.0,
+            0.55
+          ],
+          "expression": "smug",
+          "gesture": "painting",
+          "bounceTriggers": [
+            {
+              "time": 21.7,
+              "strength": 0.55
+            }
+          ]
+        },
+        "actor": {
+          "position": [
+            1.06,
+            0.0,
+            0.55
+          ],
+          "expression": "curious",
+          "gesture": "dramatic_pose",
+          "bounceTriggers": [
+            {
+              "time": 22.8,
+              "strength": 0.6
+            }
+          ]
+        }
+      },
+      "captions": [
+        {
+          "start": 21.48,
+          "end": 21.76,
+          "text": "a bunch"
+        },
+        {
+          "start": 21.76,
+          "end": 22.42,
+          "text": "of artists,"
+        },
+        {
+          "start": 22.88,
+          "end": 23.5,
+          "text": "actors, and"
+        },
+        {
+          "start": 23.5,
+          "end": 23.75,
+          "text": "sound engineers"
+        }
+      ]
+    },
+    {
+      "id": "sound_engineer_unit",
+      "mood": "day",
+      "start": 23.75,
+      "end": 26.25,
+      "camera": {
+        "startPos": [
+          0.65,
+          1.85,
+          6.95
+        ],
+        "endPos": [
+          0.48,
+          1.78,
+          6.45
+        ],
+        "startTarget": [
+          -0.15,
+          1.28,
+          0.2
+        ],
+        "endTarget": [
+          -0.18,
+          1.26,
+          0.2
+        ],
+        "fov": 54
+      },
+      "props": {
+        "radio_box": {
+          "visible": true,
+          "position": [
+            1.05,
+            0.0,
+            0.05
+          ],
+          "rotation": [
+            0,
+            -0.45,
+            0
+          ]
+        },
+        "tank_hero": {
+          "position": [
+            -0.85,
+            0.0,
+            -3.2
+          ],
+          "rotation": [
+            0,
+            0.45,
+            0
+          ],
+          "inflate": 1.0
+        },
+        "tank_bg": {
+          "visible": false
+        },
+        "pump": {
+          "visible": false
+        },
+        "crates": {
+          "visible": false
+        }
+      },
+      "characters": {
+        "sound_engineer": {
+          "position": [
+            0.05,
+            0.0,
+            1.12
+          ],
+          "expression": "smug",
+          "gesture": "pointing"
+        },
+        "general": {
+          "position": [
+            -1.42,
+            0.0,
+            -0.35
+          ],
+          "expression": "deadpan",
+          "gesture": "idle"
+        }
+      },
+      "captions": [
+        {
+          "start": 23.75,
+          "end": 24.32,
+          "text": "sound engineers"
+        },
+        {
+          "start": 24.32,
+          "end": 25.4,
+          "text": "pretending to"
+        },
+        {
+          "start": 25.4,
+          "end": 25.86,
+          "text": "be soldiers."
+        }
+      ]
+    }
+  ],
+  "keyframes": [
+    [
+      "b1_shot1_pump.png",
+      1.85
+    ],
+    [
+      "b1_shot2_water.png",
+      5.65
+    ],
+    [
+      "b1_shot3_truck.png",
+      8.95
+    ],
+    [
+      "b1_shot4_lift.png",
+      12.65
+    ],
+    [
+      "b1_shot5_tree.png",
+      15.95
+    ],
+    [
+      "b1_shot6_general.png",
+      19.35
+    ],
+    [
+      "b1_shot7_artists.png",
+      22.95
+    ],
+    [
+      "b1_shot8_sound.png",
+      24.95
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "storyboard": "/projects/tank/storyboard_full.json",
+  "propsCount": 29,
+  "wideShots": {
+    "pump_wide": {
+      "character": "soldier1",
+      "charHeightPct": 29.1,
+      "charHeadTopYPct": 36.9,
+      "charFeetYPct": 66
+    },
+    "drop_behind_tree": {
+      "character": "soldier1",
+      "charHeightPct": 30,
+      "charHeadTopYPct": 39,
+      "charFeetYPct": 69
+    },
+    "night_transition": {
+      "character": "sound_engineer",
+      "charHeightPct": 34,
+      "charHeadTopYPct": 43.8,
+      "charFeetYPct": 77.8
+    },
+    "warn_commander": {
+      "character": "pilot",
+      "charHeightPct": 32.7,
+      "charHeadTopYPct": 38.3,
+      "charFeetYPct": 71
+    },
+    "enemy_stares_empty": {
+      "character": "enemy_commander",
+      "charHeightPct": 32.2,
+      "charHeadTopYPct": 44,
+      "charFeetYPct": 76.2
+    },
+    "team_celebrate_end": {
+      "character": "artist",
+      "charHeightPct": 28.8,
+      "charHeadTopYPct": 41.1,
+      "charFeetYPct": 69.9
+    }
+  }
+}

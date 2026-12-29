@@ -1,0 +1,18 @@
+{
+  "storyboard": "/projects/tank/storyboard_batch3.json",
+  "propsCount": 11,
+  "wideShots": {
+    "enemy_stares_empty": {
+      "character": "enemy_commander",
+      "charHeightPct": 32.2,
+      "charHeadTopYPct": 44,
+      "charFeetYPct": 76.2
+    },
+    "team_celebrate_end": {
+      "character": "artist",
+      "charHeightPct": 30.2,
+      "charHeadTopYPct": 38.7,
+      "charFeetYPct": 68.9
+    }
+  }
+}

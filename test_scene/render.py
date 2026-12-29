@@ -127,15 +127,15 @@ def render_slice(
     return errors
 
 
-def _build_storyboard_url(port: int, storyboard_arg: str) -> str:
+def _build_storyboard_url(port: int, storyboard_arg: str, html_page: str = "index.html") -> str:
     """Resolve storyboard either relative to test_scene/ or as an arbitrary path inside the repo."""
     p = Path(storyboard_arg)
     if p.is_absolute():
         rel = p.resolve().relative_to(ROOT_DIR.resolve()).as_posix()
-        return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('/' + rel)}"
+        return f"http://127.0.0.1:{port}/test_scene/{html_page}?storyboard={quote('/' + rel)}"
     if (ROOT_DIR / p).exists():
-        return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('/' + p.as_posix().lstrip('./'))}"
-    return f"http://127.0.0.1:{port}/test_scene/index.html?storyboard={quote('./' + storyboard_arg.lstrip('./'))}"
+        return f"http://127.0.0.1:{port}/test_scene/{html_page}?storyboard={quote('/' + p.as_posix().lstrip('./'))}"
+    return f"http://127.0.0.1:{port}/test_scene/{html_page}?storyboard={quote('./' + storyboard_arg.lstrip('./'))}"
 
 
 def build_loudnorm_filter(audio_path: Path, target_lufs: float = -14.0) -> str:
@@ -162,6 +162,7 @@ def build_loudnorm_filter(audio_path: Path, target_lufs: float = -14.0) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["shots", "video"], default="shots")
+    parser.add_argument("--html", default="index.html", help="HTML scene host inside test_scene/ (e.g. index.html or ww2.html)")
     parser.add_argument("--storyboard", default="storyboard.json")
     parser.add_argument("--audio", type=Path, default=None, help="Optional audio file (MP3/WAV/M4A) to mux into MP4")
     parser.add_argument("--lufs", type=float, default=-14.0, help="Target voice loudness in LUFS when muxing audio")
@@ -181,7 +182,7 @@ def main() -> None:
 
     scale_factor = 0.5 if args.preview else 1.0
     httpd, port = start_local_server(ROOT_DIR)
-    url = _build_storyboard_url(port, args.storyboard)
+    url = _build_storyboard_url(port, args.storyboard, html_page=args.html)
     chrome_path = find_chrome()
 
     try:

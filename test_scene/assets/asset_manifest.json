@@ -23,12 +23,86 @@
     "wallCorner": { "category": "architecture", "mtl": "wallCorner.mtl", "recommendedScale": 0.35 },
     "wallDoor": { "category": "architecture", "mtl": "wallDoor.mtl", "recommendedScale": 0.35 }
   },
-  "proceduralSets": ["lunchTable", "kitchen", "rope", "dressing"],
+  "proceduralProps": [
+    "inflatable_tank",
+    "real_tank",
+    "army_truck",
+    "speaker_array",
+    "hand_pump",
+    "pine_oak_tree",
+    "radio_console",
+    "scout_plane",
+    "frontline_props",
+    "photo_sheet",
+    "crate_stack"
+  ],
+  "proceduralSets": [
+    "lunchTable",
+    "kitchen",
+    "rope",
+    "dressing",
+    "coast_water",
+    "command_tent",
+    "dirt_road"
+  ],
+  "proceduralVfx": [
+    "headlight_cones",
+    "soundwave_rings",
+    "explosion_flash",
+    "aerial_flash",
+    "deflate_puff"
+  ],
   "character": {
-    "roles": ["guard", "king"],
-    "outfits": ["watchman", "kitchen", "royal"],
-    "expressions": ["curious", "smug", "shocked", "straining", "angry"],
-    "gestures": ["idle", "pointing", "jumping_back", "pulling", "pulling_hard", "eating"]
+    "roles": [
+      "guard",
+      "king",
+      "soldier",
+      "artist",
+      "actor",
+      "sound_engineer",
+      "general",
+      "pilot",
+      "enemy_soldier",
+      "enemy_commander"
+    ],
+    "outfits": [
+      "watchman",
+      "kitchen",
+      "royal",
+      "olive",
+      "artist",
+      "actor",
+      "sound_engineer",
+      "general",
+      "pilot",
+      "enemy_soldier",
+      "enemy_commander"
+    ],
+    "expressions": [
+      "curious",
+      "smug",
+      "shocked",
+      "straining",
+      "angry",
+      "deadpan"
+    ],
+    "gestures": [
+      "idle",
+      "pointing",
+      "jumping_back",
+      "pulling",
+      "pulling_hard",
+      "eating",
+      "lifting_overhead",
+      "painting",
+      "dramatic_pose",
+      "binoculars",
+      "salute",
+      "wave_photo",
+      "pumping",
+      "lowering",
+      "cheering"
+    ]
   },
   "actions": ["catapult_launch"],
   "articulatedTypes": ["catapult"],

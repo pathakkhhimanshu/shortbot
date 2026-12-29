@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>WW2 Storyboard Scene</title>
+  <style>
+    @font-face {
+      font-family: "LocalCaptionSans";
+      src: url("./assets/fonts/LiberationSans-Bold.ttf") format("truetype");
+      font-weight: 700;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 1080px; height: 1920px;
+      overflow: hidden; background: #000;
+    }
+    #viewport { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #viewport canvas { display: block; width: 1080px; height: 1920px; }
+    #caption-layer {
+      position: absolute;
+      left: 0; right: 0;
+      top: 70%;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #caption {
+      font-family: "LocalCaptionSans", sans-serif;
+      font-weight: 700;
+      font-size: 65px;
+      line-height: 1.08;
+      color: #ffffff;
+      text-align: center;
+      -webkit-text-stroke: 3.8px #111318;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      max-width: 960px;
+      white-space: pre-wrap;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport">
+    <div id="caption-layer"><div id="caption"></div></div>
+  </div>
+  <script type="module" src="./scene_ww2.js"></script>
+</body>
+</html>

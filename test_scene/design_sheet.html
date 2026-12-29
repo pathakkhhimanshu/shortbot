@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>WW2 Design Sheet</title>
+  <style>
+    @font-face {
+      font-family: "LocalCaptionSans";
+      src: url("./assets/fonts/LiberationSans-Bold.ttf") format("truetype");
+      font-weight: 700;
+    }
+    html, body { margin: 0; padding: 0; background: #eef2f6; color: #18202c; font-family: "LocalCaptionSans", sans-serif; }
+    canvas { display: block; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from 'three';
+    import { createInflatableTank, createRealTank, createArmyTruck } from './assets_ww2.js';
+    import { createCharacterWW2 } from './characters_ww2.js';
+
+    window.__READY__ = false;
+    window.__ERROR__ = null;
+
+    const params = new URLSearchParams(window.location.search);
+    const MODE = params.get('mode') || 'full';
+
+    function renderPanel(scene, cam, pw, ph) {
+      const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      r.setSize(pw, ph);
+      r.setPixelRatio(1);
+      r.shadowMap.enabled = true;
+      r.shadowMap.type = THREE.PCFSoftShadowMap;
+      r.toneMapping = THREE.ACESFilmicToneMapping;
+      r.toneMappingExposure = 1.08;
+      r.outputColorSpace = THREE.SRGBColorSpace;
+      r.render(scene, cam);
+      const copy = document.createElement('canvas');
+      copy.width = pw;
+      copy.height = ph;
+      copy.getContext('2d').drawImage(r.domElement, 0, 0);
+      r.dispose();
+      return copy;
+    }
+
+    function baseScene(bg = '#eef3f8', groundColor = '#a8c284') {
+      const s = new THREE.Scene();
+      s.background = new THREE.Color(bg);
+      s.add(new THREE.HemisphereLight('#d4e8ff', '#5c6e42', 0.72));
+      const sun = new THREE.DirectionalLight('#fff0d2', 2.9);
+      sun.position.set(7.5, 11, 9);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      const sd = 8;
+      sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+      sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+      s.add(sun);
+      const rim = new THREE.DirectionalLight('#9ec7ff', 0.55);
+      rim.position.set(-7, 6, -8);
+      s.add(rim);
+      const g = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshStandardMaterial({ color: groundColor, roughness: 0.94 })
+      );
+      g.rotation.x = -Math.PI / 2;
+      g.receiveShadow = true;
+      s.add(g);
+      return s;
+    }
+
+    async function buildFixes4() {
+      const W = 2020;
+      const H = 1660;
+      const out = document.createElement('canvas');
+      out.width = W;
+      out.height = H;
+      const ctx = out.getContext('2d');
+      document.body.appendChild(out);
+
+      ctx.fillStyle = '#edf2f7';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1d2633';
+      ctx.font = '700 38px "LocalCaptionSans"';
+      ctx.fillText('Updated WW2 Assets — 4 Requested Fixes (light background)', 40, 58);
+
+      const pw = 950;
+      const ph = 700;
+      const panels = [
+        {
+          label: '1. real_tank (Sherman shape/size, dark olive, hard edges, visible bolts)',
+          fn: () => {
+            const s = baseScene('#eef3f8', '#b8cc9a');
+            const t = createRealTank(THREE, { scale: 1.0 });
+            t.root.rotation.y = 0.72;
+            s.add(t.root);
+            const c = new THREE.PerspectiveCamera(38, pw / ph, 0.1, 80);
+            c.position.set(0.3, 2.25, 5.55);
+            c.lookAt(0.0, 0.92, 0.0);
+            return renderPanel(s, c, pw, ph);
+          },
+        },
+        {
+          label: '2. soldier (clean olive helmet — no antennae)',
+          fn: () => {
+            const s = baseScene('#f2f5f9', '#b8cc9a');
+            const ch = createCharacterWW2(THREE, { role: 'soldier', outfit: 'olive' });
+            const c = new THREE.PerspectiveCamera(38, pw / ph, 0.1, 40);
+            c.position.set(0, 1.35, 3.85);
+            c.lookAt(0, 1.18, 0);
+            ch.update({ expression: 'curious', gesture: 'idle', outfit: 'olive', t: 0.2, camera: c });
+            s.add(ch.group);
+            return renderPanel(s, c, pw, ph);
+          },
+        },
+        {
+          label: '3. lifting_overhead (arms wide & straight up, palms holding inflatable tank)',
+          fn: () => {
+            const s = baseScene('#f2f5f9', '#b8cc9a');
+            const ch = createCharacterWW2(THREE, { role: 'soldier', outfit: 'olive' });
+            const c = new THREE.PerspectiveCamera(42, pw / ph, 0.1, 40);
+            c.position.set(0, 1.85, 5.2);
+            c.lookAt(0, 1.65, 0);
+            ch.update({ expression: 'straining', gesture: 'lifting_overhead', outfit: 'olive', t: 0.2, camera: c });
+            s.add(ch.group);
+            // Rest a lightweight rubber inflatable tank directly on his open raised palms!
+            const t = createInflatableTank(THREE, { scale: 0.62 });
+            t.setState({ inflate: 1.0, deflate: 0.0 });
+            t.root.position.set(0, 2.02, 0.02);
+            t.root.rotation.y = 1.52;
+            s.add(t.root);
+            return renderPanel(s, c, pw, ph);
+          },
+        },
+        {
+          label: '4. speaker_array (4 large flared brushed-steel horn speakers on truck)',
+          fn: () => {
+            const s = baseScene('#e9eef5', '#b5c2a8');
+            const tr = createArmyTruck(THREE, { scale: 0.96, speakerArray: true, headlights: true });
+            tr.root.rotation.y = 0.56;
+            s.add(tr.root);
+            const c = new THREE.PerspectiveCamera(40, pw / ph, 0.1, 80);
+            c.position.set(0.2, 2.95, 6.75);
+            c.lookAt(0.0, 2.15, -0.35);
+            return renderPanel(s, c, pw, ph);
+          },
+        },
+      ];
+
+      panels.forEach((p, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = 40 + col * (pw + 40);
+        const y = 84 + row * (ph + 76);
+        ctx.drawImage(p.fn(), x, y);
+        ctx.fillStyle = '#dde5ee';
+        ctx.fillRect(x, y + ph, pw, 52);
+        ctx.strokeStyle = '#c1cddb';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, pw, ph + 52);
+        ctx.fillStyle = '#18202c';
+        ctx.font = '700 24px "LocalCaptionSans"';
+        ctx.fillText(p.label, x + 16, y + ph + 34);
+      });
+    }
+
+    async function buildFull() {
+      const W = 2400;
+      const H = 1750;
+      const out = document.createElement('canvas');
+      out.width = W;
+      out.height = H;
+      const ctx = out.getContext('2d');
+      document.body.appendChild(out);
+
+      ctx.fillStyle = '#181c24';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffd666';
+      ctx.font = '700 40px "LocalCaptionSans"';
+      ctx.fillText('WW2 Reusable Asset Design Sheet — Ghost Army', 48, 56);
+
+      const topSpecs = [
+        { label: 'inflatable_tank (soft, rounded, seams)', fn: () => {
+          const s = baseScene('#cfe2f5', '#7da84b');
+          const t = createInflatableTank(THREE, { scale: 0.92 });
+          t.root.rotation.y = 0.72;
+          s.add(t.root);
+          const c = new THREE.PerspectiveCamera(42, 560 / 480, 0.1, 80);
+          c.position.set(0.0, 2.55, 6.2); c.lookAt(0, 0.95, 0);
+          return renderPanel(s, c, 560, 480);
+        }},
+        { label: 'inflatable_tank (deflated balloon)', fn: () => {
+          const s = baseScene('#cfe2f5', '#7da84b');
+          const t = createInflatableTank(THREE, { scale: 0.92 });
+          t.setState({ inflate: 1.0, deflate: 0.92 });
+          t.root.rotation.y = 0.72;
+          s.add(t.root);
+          const c = new THREE.PerspectiveCamera(42, 560 / 480, 0.1, 80);
+          c.position.set(0.0, 2.45, 6.2); c.lookAt(0, 0.65, 0);
+          return renderPanel(s, c, 560, 480);
+        }},
+        { label: 'real_tank (Sherman, dark steel, bolts)', fn: () => {
+          const s = baseScene('#cfe2f5', '#7da84b');
+          const t = createRealTank(THREE, { scale: 0.92 });
+          t.root.rotation.y = 0.72;
+          s.add(t.root);
+          const c = new THREE.PerspectiveCamera(42, 560 / 480, 0.1, 80);
+          c.position.set(0.0, 2.55, 6.2); c.lookAt(0, 0.95, 0);
+          return renderPanel(s, c, 560, 480);
+        }},
+        { label: 'army_truck + speaker_array (4 horns)', fn: () => {
+          const s = baseScene('#d6e0ee', '#8aa670');
+          const tr = createArmyTruck(THREE, { scale: 0.85, speakerArray: true, headlights: true });
+          tr.root.rotation.y = 0.62;
+          s.add(tr.root);
+          const c = new THREE.PerspectiveCamera(44, 560 / 480, 0.1, 80);
+          c.position.set(0.0, 2.85, 7.6); c.lookAt(0, 1.65, -0.2);
+          return renderPanel(s, c, 560, 480);
+        }},
+      ];
+
+      topSpecs.forEach((sp, i) => {
+        const x = 32 + i * 588;
+        const y = 84;
+        ctx.drawImage(sp.fn(), x, y);
+        ctx.fillStyle = '#252b36';
+        ctx.fillRect(x, y + 480, 560, 46);
+        ctx.fillStyle = '#f4f6fa';
+        ctx.font = '700 22px "LocalCaptionSans"';
+        ctx.fillText(sp.label, x + 14, y + 511);
+      });
+
+      const charSpecs = [
+        { role: 'soldier', outfit: 'olive', expr: 'straining', gest: 'lifting_overhead', label: 'soldier (olive) — lifting_overhead' },
+        { role: 'artist', outfit: 'artist', expr: 'smug', gest: 'painting', label: 'artist (beret) — painting' },
+        { role: 'actor', outfit: 'actor', expr: 'curious', gest: 'dramatic_pose', label: 'actor (scarf) — dramatic_pose' },
+        { role: 'sound_engineer', outfit: 'sound_engineer', expr: 'smug', gest: 'pointing', label: 'sound_engineer — headphones' },
+        { role: 'general', outfit: 'general', expr: 'deadpan', gest: 'salute', label: 'general (peaked cap) — salute' },
+        { role: 'pilot', outfit: 'pilot', expr: 'shocked', gest: 'wave_photo', label: 'pilot (goggles) — wave_photo' },
+        { role: 'enemy_soldier', outfit: 'enemy_soldier', expr: 'curious', gest: 'binoculars', label: 'enemy_soldier (slate gray, clean)' },
+        { role: 'enemy_commander', outfit: 'enemy_commander', expr: 'angry', gest: 'jumping_back', label: 'enemy_commander (monocle, clean)' },
+      ];
+
+      charSpecs.forEach((cs, i) => {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        const x = 32 + col * 588;
+        const y = 640 + row * 548;
+        const s = baseScene('#e6eef7', '#80a650');
+        const ch = createCharacterWW2(THREE, { role: cs.role, outfit: cs.outfit });
+        const c = new THREE.PerspectiveCamera(42, 560 / 480, 0.1, 40);
+        c.position.set(0, 1.45, 4.15);
+        c.lookAt(0, 1.25, 0);
+        ch.update({ expression: cs.expr, gesture: cs.gest, outfit: cs.outfit, t: 0.4, camera: c });
+        s.add(ch.group);
+        ctx.drawImage(renderPanel(s, c, 560, 480), x, y);
+        ctx.fillStyle = '#252b36';
+        ctx.fillRect(x, y + 480, 560, 46);
+        ctx.fillStyle = cs.role.startsWith('enemy') ? '#ffd666' : '#f4f6fa';
+        ctx.font = '700 22px "LocalCaptionSans"';
+        ctx.fillText(cs.label, x + 14, y + 511);
+      });
+    }
+
+    async function buildCompare() {
+      const W = 2040;
+      const H = 1280;
+      const out = document.createElement('canvas');
+      out.width = W;
+      out.height = H;
+      const ctx = out.getContext('2d');
+      document.body.appendChild(out);
+
+      ctx.fillStyle = '#edf2f7';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#18202c';
+      ctx.font = '700 36px "LocalCaptionSans"';
+      ctx.fillText('Tank Comparison (Exact Same Camera Angle) — inflatable_tank vs. Redesigned real_tank', 40, 56);
+
+      // Row 1: Front 3/4 view side by side
+      const pw = 960, ph = 640;
+      const topPanels = [
+        { label: 'inflatable_tank — Front 3/4 (soft rubber, seams, droopy barrel, red valve)', make: () => {
+          const s = baseScene('#eef3f8', '#b9cc9b');
+          const t = createInflatableTank(THREE, { scale: 1.0 });
+          t.root.rotation.y = 0.72;
+          s.add(t.root);
+          const c = new THREE.PerspectiveCamera(38, pw / ph, 0.1, 80);
+          c.position.set(0.25, 2.25, 5.85); c.lookAt(0.0, 0.90, 0.0);
+          return renderPanel(s, c, pw, ph);
+        }},
+        { label: 'real_tank — Front 3/4 (same Sherman outline, sloped hull, bolts, medium olive)', make: () => {
+          const s = baseScene('#eef3f8', '#b9cc9b');
+          const t = createRealTank(THREE, { scale: 1.0 });
+          t.root.rotation.y = 0.72;
+          s.add(t.root);
+          const c = new THREE.PerspectiveCamera(38, pw / ph, 0.1, 80);
+          c.position.set(0.25, 2.25, 5.85); c.lookAt(0.0, 0.90, 0.0);
+          return renderPanel(s, c, pw, ph);
+        }},
+      ];
+      topPanels.forEach((p, i) => {
+        const x = 40 + i * (pw + 40);
+        const y = 84;
+        ctx.drawImage(p.make(), x, y);
+        ctx.fillStyle = '#dde5ee';
+        ctx.fillRect(x, y + ph, pw, 48);
+        ctx.strokeStyle = '#c1cddb'; ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, pw, ph + 48);
+        ctx.fillStyle = '#18202c'; ctx.font = '700 22px "LocalCaptionSans"';
+        ctx.fillText(p.label, x + 14, y + ph + 31);
+      });
+
+      // Row 2: Exact side-by-side in ONE shared scene so wheel/turret/barrel alignment is proven!
+      const sw = 1960, sh = 420;
+      const s = baseScene('#eef3f8', '#b9cc9b');
+      const inf = createInflatableTank(THREE, { scale: 0.95 });
+      inf.root.position.set(-2.35, 0, 0);
+      inf.root.rotation.y = 1.5708;
+      s.add(inf.root);
+      const real = createRealTank(THREE, { scale: 0.95 });
+      real.root.position.set(2.35, 0, 0);
+      real.root.rotation.y = 1.5708;
+      s.add(real.root);
+      const c = new THREE.PerspectiveCamera(32, sw / sh, 0.1, 80);
+      c.position.set(0.0, 1.55, 8.8);
+      c.lookAt(0.0, 0.95, 0.0);
+      ctx.drawImage(renderPanel(s, c, sw, sh), 40, 800);
+      ctx.fillStyle = '#dde5ee';
+      ctx.fillRect(40, 800 + sh, sw, 46);
+      ctx.strokeStyle = '#c1cddb'; ctx.lineWidth = 2;
+      ctx.strokeRect(40, 800, sw, sh + 46);
+      ctx.fillStyle = '#18202c'; ctx.font = '700 22px "LocalCaptionSans"';
+      ctx.fillText('Shared Side Profile — Left: inflatable_tank   |   Right: redesigned real_tank (same turret, barrel mount & 4-wheel layout)', 54, 800 + sh + 30);
+    }
+
+    async function build() {
+      await document.fonts.load('700 28px "LocalCaptionSans"');
+      await document.fonts.ready;
+      if (MODE === 'fixes') await buildFixes4();
+      else if (MODE === 'compare') await buildCompare();
+      else await buildFull();
+      window.__READY__ = true;
+    }
+
+    build().catch((err) => {
+      console.error(err);
+      window.__ERROR__ = String(err && err.stack ? err.stack : err);
+    });
+  </script>
+</body>
+</html>

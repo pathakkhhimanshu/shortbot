@@ -51,10 +51,74 @@
   - Fixed soup bowl z-fighting in `test_scene/sets.js` (`bowl` cap and `soupFill` top were both coplanar at `y = 0.14`; raised `soupFill` top to `y = 0.156` with `rim` at `0.145` and `creamSwirl` at `0.16`). Verified zero flicker across `5` consecutive zoomed frames (`14.32, 14.52, 14.72, 14.92, 15.02 s`).
   - Rendered & verified `projects/castledemo/castledemo_final.mp4` (2 passes using `--resume` after `10 min` runner cap at frame `350`): H.264 **`1080x1920 @ 30 fps`** (`580` frames, `19.333 s`), `3.94 Mbps`, **`9.1 MB`** + AAC `44100 Hz` mono (`19.318 s`, measured **`-14.25 LUFS`**, `TP: -0.93 dBTP`, `LRA: 4.20`). 4-frame strip check from final MP4 confirmed wall shot, spinning boulder + motion trail, z-fight-free soup + food + king, and chef kitchen ending.
   - Committed and pushed Step c engine upgrades, validator, manifest, `storyboard.json`, `contact_sheet_v3.png`, `metrics.json`, `PROGRESS.md`, and `castledemo_final.mp4` to `origin/update-looks`.
+- **Next video (`projects/tank/`) downloaded & verified (no build yet, awaiting approval):**
+  - Downloaded untouched into `projects/tank/`: `script.txt` (`174` words, UTF-8 w/ BOM, `1.1 KB`) and `voice.mp3` (`mp3`, `44100 Hz`, mono, `129.9 kbps`, `71.889 s`, `1.17 MB`).
+  - Aligned via `pipeline/align.py --model base` -> `projects/tank/timings.json`: **`173/174` exact token matches** (`whisper_words=175` because `"FOUR-TON"` splits into `"four"` + `"ton"`), `92` 1–2 word caption chunks.
+  - Prepared 22-shot reuse-vs-new plan table (`2.50–4.00 s` per shot); user approved with 3-batch build (`1–8`, `9–15`, `16–22`), design sheet first, `"But it gets weirder"` moved to night transition, and clean slate-gray enemy uniforms (zero hate symbols).
+- **Tank design sheet complete (awaiting user approval before Batch 1 shots `1–8`):**
+  - Created `test_scene/assets_ww2.js` (`inflatable_tank` w/ soft rounded matte khaki-olive rubber + dark seams + droopy barrel + red valve + inflate/deflate states; `real_tank` w/ sharp angular steel armor + 5 crisp road wheels + straight barrel/muzzle brake; `army_truck` w/ optional rooftop `speaker_array` + headlights; `hand_pump`).
+  - Created `test_scene/characters_ww2.js` (8 reusable `2048x2048` characters: `soldier`, `artist`, `actor`, `sound_engineer`, `general`, `pilot`, `enemy_soldier`, `enemy_commander` — enemy uniforms clean slate-blue-gray w/ flared helmet, zero swastikas/hate symbols; new gestures `lifting_overhead`, `painting`, `dramatic_pose`, `binoculars`, `salute`, `wave_photo`).
+  - Updated `test_scene/assets/asset_manifest.json` with all new reusable props, sets, VFX, roles, outfits, expressions, and gestures.
+  - Built `test_scene/design_sheet.html` and rendered/verified `projects/tank/design_sheet.png` (`2400x1750`, `460 KB`, `0` console errors).
+  - Applied & verified 4 requested design fixes on larger light-background sheet `projects/tank/design_fixes_4.png` (`2020x1660`, `385 KB`, `0` console errors):
+    1. `real_tank`: matched `inflatable_tank` Sherman footprint/height, darker olive hard-edged steel (`#3b4a30`), visible raised steel bolts/rivets along hull, turret, glacis, mantlet, and fenders.
+    2. `soldier`: clean rounded olive helmet with zero antennae.
+    3. `lifting_overhead`: arms routed wide outside helmet brim (`cx ± 468`), straight up with open palms cradling the inflatable rubber tank overhead.
+    4. `speaker_array`: 4 large flared brushed-aluminum horn speakers (2×2 grid) with reflective inner cones, dark lip rims, and acoustic driver domes for night readability.
+
+- **Tank Batch 1 complete (`shots 1–8`, `0.00–26.25 s`, awaiting user approval):**
+  - Built reusable WW2 engine `test_scene/ww2.html` + `test_scene/scene_ww2.js` (zero CDN, mood presets `day`/`war_dusk`/`night`/`morning`/`tent`, dynamic hose, truck dust trail, spinning spools, wide-shot metrics) and added `--html` flag to `test_scene/render.py` without touching `castledemo` files.
+  - Added seamless wrapped radial grass texture (`scene_ww2.js`), brighter hemisphere fill across presets, animated `pumping` gesture (`characters_ww2.js`) synced to hand pump plunger, upgraded `createCoastWater` (organic peaked hills, rippled matte water, ship silhouette, layered fireball + smoke sprites), upgraded `createCommandTent` (green enamel lamp + dual wall maps), upgraded `createRadioConsole` (brushed-aluminum faceplate, VU meter w/ needle, 4 knobs, grille, 3-hole spoked reels), and brightened `createArmyTruck` & `createCrateStack`.
+  - Registered `crate_stack` and `pumping` in `test_scene/assets/asset_manifest.json` and added `proceduralProps` support to `pipeline/validate_storyboard.py`.
+  - Refined all 8 shots in `projects/tank/storyboard.json` and rendered `projects/tank/batch1_shots/` (`0` console errors, `LocalCaptionSans:700:loaded`) + `contact_sheet_b1.png` (`2260x2138`).
+  - Applied 4 requested Batch 1 fixes (`batch1_fixes_3_4_5_8.png`):
+    1. Shot 4 (`lift_tank`): moved soldiers inward (`±0.74`, `z=0.58`) with enlarged palms & tank at `z=-0.35`, `y=1.88→1.98` so all 4 white palms visibly press against the tank underside with all 4 arms fully visible.
+    2. Shot 3 (`truck_passes`): moved soldier aside (`x=1.08, z=1.15`) so the sunlit army cargo truck is unobstructed.
+    3. Shot 5 (`drop_behind_tree`): added reusable `dropBounce` gravity fall + damped bounce and `dropDust` expanding dust puff sprites in `scene_ww2.js`, plus `lowering` letting-go gesture in `characters_ww2.js` (registered in `asset_manifest.json`).
+    4. Shot 8 (`sound_engineer_unit`): enlarged retro studio headphones w/ brushed earcup plates (`characters_ww2.js`) and placed sound engineer clearly in front (`z=1.12`).
+  - **Preview check note:** Check Shot 5's dust cloud in the preview (it looks like a grey block).
+  - Validator: **`PASS (0 errors, 0 warning(s))`**. Wide-shot heights: `pump_wide = 29.1%`, `drop_behind_tree = 30.0%` (`>= 28%`).
+
+- **Tank Batch 2 complete (`shots 9–15`, `26.25–50.15 s`, awaiting user approval):**
+  - Added reusable Batch 2 assets in `test_scene/assets_ww2.js`: `createFrontlineProps` (sandbag parapet + wooden X-stakes + wire), `createScoutPlane` (WW2 high-wing monoplane, spinning prop, clean roundels, belly camera lens), soft amber `headlight` cones + illuminated aluminum `speaker_array` + `speakerOrigin` anchor on `createArmyTruck`.
+  - Upgraded `test_scene/scene_ww2.js`: moon + stars night backdrop, balanced `night` preset & `nightFill` (`11–13`) for phone clarity with zero blowout, normal-blended glowing cyan/gold `soundwaveRings` shooting from `speakerOrigin`, `aerialFlash` belly camera shutter cone + overlay, `hideRoad` support, and fixed `outfit` fallback (`board.characters[cid].outfit`) so `enemy_soldier1`/`enemy_soldier2` wear clean slate-blue-gray uniforms & flared helmets (zero hate symbols).
+  - Wrote standalone `projects/tank/storyboard_batch2.json` (`7` shots, `15` props, `0` actions) starting Shot 9 (`night_transition`) right on `"But it gets weirder."` (`26.64–27.80 s`). Batch 1 (`projects/tank/storyboard.json` + `batch1_shots/`) untouched.
+  - Rendered `projects/tank/batch2_shots/` (`0` console errors, `LocalCaptionSans:700:loaded`) + `contact_sheet_b2.png` (`2260x2138`). Wide-shot heights: `night_transition = 34.0%`, `warn_commander = 36.5%` (`>= 28%`). Validator: `0` asset/framing/caption errors, `0` warnings *(expected standalone-slice start-time message `26.25 != 0.000`)*.
+
+  - Applied requested Batch 2 fixes (`batch2_fixes_12_14_15.png`):
+    1. Shot 12 (`night_darkness_enemy`): smaller, fainter soundwave rings (`maxScale: 1.85`, `maxOpacity: 0.42`, `range: 5.8`) + 3 animated ghostly translucent digging shovels (`ghostShovels`) swinging inside the waves; shocked slate-blue-gray enemy soldiers.
+    2. Shot 14 (`aerial_photo_snap`): short crisp belly flash (`duration: 0.42`, no milky wash over tanks) keeping all 6 inflatable tanks sharp & colorful + floating `RECON PHOTO #04` card appearing cleanly over the oak tree (plane & prop unobstructed).
+    3. Shot 15 (`warn_commander`): enlarged pilot's `wave_photo` polaroid (`"6 TANKS!"`, ~2.2× bigger) with crisp tank silhouettes gripped firmly by the pilot's white fist.
+- **Redesigned `real_tank` complete (`projects/tank/tank_compare.png`, awaiting user approval before Batch 3):**
+  - Rebuilt `createRealTank` in `test_scene/assets_ww2.js` directly from `inflatable_tank`'s Sherman outline (matching turret dome center/envelope, barrel mount & reach, track length, and exact 4-wheel `[-0.9, -0.3, 0.3, 0.9]` layout).
+  - Sloped front glacis armor, flat-shaded hard steel edges, raised rivets/bolts across hull/fenders/glacis/turret/mantlet, bolted mantlet + straight cannon w/ muzzle brake, cupola hatch, crisp metal road wheels, clearly lit medium olive (`#62784d` / `#738b5c`).
+  - Verified side-by-side against `inflatable_tank` in `design_sheet.html?mode=compare` (`2040x1280`, front 3/4 same-angle + shared side profile, `0` console errors).
+
+- **Tank Batch 3 complete (`shots 16–22`, `50.15–71.889 s`, awaiting user approval — NO preview rendered yet):**
+  - Added reusable `cheering` gesture (`test_scene/characters_ww2.js`, registered in `test_scene/assets/asset_manifest.json`), `deflatePuffs` hissing air streams attached to `inflatable_tank.valve`, and `attackVfx` battle smoke + muzzle flashes (`test_scene/scene_ww2.js`).
+  - Wrote standalone `projects/tank/storyboard_batch3.json` (`7` shots, `11` props) and rendered `projects/tank/batch3_shots/` (`0` console errors, `LocalCaptionSans:700:loaded`) + `contact_sheet_b3.png` (`2260x2138`). Wide-shot heights: `enemy_stares_empty = 32.2%`, `team_celebrate_end = 30.2%` (`>= 28%`).
+  - Merged Batches 1–3 into **`projects/tank/storyboard_full.json`** (`22` shots, `29` props, `71.889 s`, per-batch files kept intact) and verified against `timings.json` + `full_metrics.json`: **`PASS (0 errors, 0 warning(s))`** (adjusted Shot 21 `fooled_hard` camera to 3/4 angle so all 22 framings are unique).
+
+- **Tank full 22-shot `--preview` complete & verified (`projects/tank/tank_preview.mp4`, awaiting final approval):**
+  - Rendered all `1,078` frames (`71.867 s @ 15 fps`, `540×960`, `--workers 3`, 2 `--resume` passes + quick encode pass; frames kept in `projects/tank/_frames_tank_preview/`).
+  - Measured streams: `h264 540×960 15 fps` (`1,078` frames, `71.867 s`, `6.21 MB`, `691 kbps`) + `aac 44100 Hz` mono (`71.853 s`, **`-14.04 LUFS`**, `TP: -0.92 dBTP`, `LRA: 2.40`).
+  - Verified batch cuts (`B1→B2` `26.15→26.35 s`, `B2→B3` `50.05→50.25 s`), caption sync vs `timings.json`, and consistent character scale/colors (`verify_cuts_and_sync.png`, `verify_requested_checks.png`).
+  - **Applied 3 requested preview fixes** (`150` affected frames re-rendered in `221.4 s`, re-encoded `projects/tank/tank_preview.mp4`, verified via `verify_fixes_5_18_22.png`):
+    1. Shot 5 (`drop_behind_tree`): light short-lived `dropDust` (`opacity 0.50`, `duration 0.95 s`, `scale 0.88`) + `truck_pass` moved left off behind the tree (`x: -9.5 → -1.4`).
+    2. Shot 18 (`actual_attack`): brightened `real_tank` treads/lower metal (`#474f4a` / `#4e5b53`) + lifted `war_dusk` fill (`hemi: 1.02`, `sun: 2.42`, `exp: 1.16`).
+    3. Shot 22 (`team_celebrate_end`): widened back row (`±0.76`/`0.78`), raised camera (`y: 2.75 → 2.86`), fuller slumped tank (`deflate 0.56`, `z: -2.2`), `artist charHeightPct = 28.8%`.
+  - Updated preview check: **`PASS (0 errors, 0 warning(s))`**, `h264 540×960 15 fps` (`1,078` frames, `71.867 s`, `6.17 MB`), `aac 44100 Hz` mono (`-14.04 LUFS`, `TP: -0.92 dBTP`).
+
+- **Tank final video complete & verified (`projects/tank/tank_final.mp4`):**
+  - Rendered all `2,157` full-resolution `1080×1920` frames (`30 fps`, `--workers 3`, 5 `--resume` passes + clean final encode pass; kept finished frames locally in `projects/tank/_frames_tank_final/` — excluded from git).
+  - Measured streams: `h264 1080×1920 30 fps` (`2,157` frames, **`71.900 s`**, **`28.6 MB` / `27.3 MiB`**, `3.18 Mbps`) + `aac 44100 Hz` mono (`71.900 s`, **`-14.03 LUFS`**, `TP: -0.92 dBTP`, `LRA: 2.40`).
+  - Verified full 22-shot storyboard (`projects/tank/storyboard_full.json`) against `timings.json` + `full_metrics.json`: **`PASS (0 errors, 0 warning(s))`**, `174/174` exact script words, `22` unique camera framings, all `6` wide shots `28.8%–34.0%`.
+  - Visually verified 6-frame strip extracted directly from `tank_final.mp4` (`projects/tank/final_spot_check.png`: S1 pump, S5 light dust clear, S9 moonlit night, S12 ghostly shovels, S18 bright real-tank dusk charge, S22 celebrating team w/ clearly visible deflated tank).
+  - Committed and pushed all WW2 engine modules, asset manifest, validator, `storyboard_full.json`, review sheets, `PROGRESS.md`, and `tank_final.mp4` to `origin/update-looks` (kept `_frames_*` caches and untouched `shortsbot/` / `test_scene/out/` / old `castledemo` intermediates untracked).
 
 ## Next
-1. **Step d:** Expand `test_scene/character2d.js` with more outfits, faces, expressions, and gestures (contact sheet verification).
-2. **Step e:** Add free CC0 models needed for the user's next script once provided.
+1. Ready for the next script + ElevenLabs voiceover! All reusable WW2 assets (`assets_ww2.js`, `characters_ww2.js`, `scene_ww2.js`, `asset_manifest.json`) and castle assets are cataloged and ready for reuse.
+2. Optional local disk cleanup: ask before removing `projects/tank/_frames_tank_final/` or `projects/tank/_frames_tank_preview/` if you want disk space back.
 
 ## Key Decisions
 - **Input contract:** User supplies their own script + their own ElevenLabs voiceover; this tool never modifies the script or synthesizes TTS.

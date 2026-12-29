@@ -61,6 +61,7 @@ def validate_storyboard(
     warnings: list[str] = []
 
     models = manifest.get("models", {})
+    procedural_props = set(manifest.get("proceduralProps", []))
     base_path = repo_root / manifest.get("basePath", "test_scene/assets/kenney_castle_kit")
     char_cfg = manifest.get("character", {})
     valid_roles = set(char_cfg.get("roles", ["guard"]))
@@ -104,6 +105,8 @@ def validate_storyboard(
             prop_ids.add(pid)
 
         model_name = prop.get("model")
+        if model_name in procedural_props:
+            continue
         if model_name not in models:
             errors.append(f"props[{i}] ('{pid}') uses unknown model '{model_name}' not in asset_manifest.json")
             continue

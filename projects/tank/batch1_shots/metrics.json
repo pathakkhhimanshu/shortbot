@@ -1,0 +1,18 @@
+{
+  "storyboard": "/projects/tank/storyboard.json",
+  "propsCount": 10,
+  "wideShots": {
+    "pump_wide": {
+      "character": "soldier1",
+      "charHeightPct": 29.1,
+      "charHeadTopYPct": 36.9,
+      "charFeetYPct": 66
+    },
+    "drop_behind_tree": {
+      "character": "soldier1",
+      "charHeightPct": 30,
+      "charHeadTopYPct": 39,
+      "charFeetYPct": 69
+    }
+  }
+}
